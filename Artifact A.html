@@ -1,0 +1,3598 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project: Her — Summer 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* Offline font fallbacks — if Google Fonts fails, these kick in */
+  body { font-family: 'DM Mono', 'Courier New', Courier, monospace; }
+  h1, .sec-title, .tl-identity, .reward-pct, .info-popup-pct,
+  .info-popup-label, .reset-modal-title {
+    font-family: 'Cormorant Garamond', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+  }
+</style>
+<style>
+  [data-theme="dark"] {
+    --bg: #0f0e11;
+    --surface: #16141a;
+    --surface2: #1d1a23;
+    --border: #2a2535;
+    --text: #f0eaf8;
+    --dim: #6b6278;
+    --soft: #9d93aa;
+    --shadow: rgba(0,0,0,0.4);
+  }
+  [data-theme="light"] {
+    --bg: #f7f4f0;
+    --surface: #ffffff;
+    --surface2: #f0ece8;
+    --border: #e0d8d0;
+    --text: #1a1520;
+    --dim: #9a8fa0;
+    --soft: #6b5f78;
+    --shadow: rgba(0,0,0,0.08);
+  }
+  :root {
+    --pink: #f2a7c3;
+    --lavender: #b8a9f0;
+    --gold: #f0c97a;
+    --green: #7dd9a8;
+    --teal: #7ad9d4;
+    --red: #f07a7a;
+    --orange: #f0a87a;
+    --g: #7dd9a8;
+    --y: #f0c97a;
+    --o: #f0a87a;
+    --r: #f07a7a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding-bottom: 6rem;
+    transition: background 0.3s, color 0.3s;
+  }
+  [data-theme="dark"] body {
+    background-image:
+      radial-gradient(ellipse at 80% 0%, rgba(184,169,240,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 20% 100%, rgba(242,167,195,0.04) 0%, transparent 50%);
+  }
+
+  /* THEME TOGGLE */
+  .theme-btn {
+    position: fixed; top: 1.25rem; right: 1.25rem; z-index: 100;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 0.3rem 0.8rem 0.3rem 0.5rem;
+    display: flex; align-items: center; gap: 0.5rem;
+    cursor: pointer; font-size: 0.58rem; letter-spacing: 0.1em;
+    color: var(--dim); transition: all 0.2s; user-select: none;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .theme-btn:hover { color: var(--text); border-color: var(--lavender); }
+  .pip {
+    width: 28px; height: 15px; background: var(--border);
+    border-radius: 8px; position: relative; transition: background 0.3s;
+  }
+  .pip::after {
+    content: ''; position: absolute;
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--dim); top: 2px; left: 2px;
+    transition: transform 0.3s, background 0.3s;
+  }
+  [data-theme="light"] .pip { background: var(--lavender); }
+  [data-theme="light"] .pip::after { transform: translateX(13px); background: white; }
+
+  /* HERO */
+  .hero {
+    max-width: 800px; margin: 0 auto;
+    padding: 3rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .eyebrow {
+    font-size: 0.52rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--dim); margin-bottom: 1rem;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.8rem, 8vw, 5rem);
+    font-weight: 300; line-height: 0.95;
+  }
+  h1 em { font-style: italic; color: var(--pink); }
+  .vision {
+    margin-top: 1.25rem; padding: 0.9rem 1.1rem;
+    border-left: 2px solid var(--lavender);
+    background: linear-gradient(90deg, rgba(184,169,240,0.06), transparent);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-style: italic; color: var(--soft); line-height: 1.7;
+  }
+
+  /* META */
+  .meta-row {
+    max-width: 800px; margin: 0 auto; padding: 1.25rem 2rem;
+    display: flex; gap: 2rem; align-items: center;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 0.2rem; }
+  .meta-label { font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .meta-value { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: var(--gold); line-height: 1; }
+  .overall-bar { flex: 1; min-width: 140px; }
+  .bar-track { height: 3px; background: var(--border); margin-top: 0.5rem; }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--lavender), var(--pink));
+    transition: width 0.5s ease; position: relative;
+  }
+  .bar-fill::after {
+    content: ''; position: absolute; right: -3px; top: -3px;
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--pink); box-shadow: 0 0 8px var(--pink);
+  }
+
+  /* TABS */
+  .tabs {
+    max-width: 800px; margin: 0 auto; padding: 0 2rem;
+    display: flex; border-bottom: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 0.85rem 1rem; font-size: 0.56rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--dim); cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s; user-select: none; flex-shrink: 0;
+  }
+  .tab:hover { color: var(--soft); }
+  .tab.active { color: var(--text); }
+  .tab[data-tab="daily"].active   { border-bottom-color: var(--gold); }
+  .tab[data-tab="health"].active  { border-bottom-color: var(--pink); }
+  .tab[data-tab="wealth"].active  { border-bottom-color: var(--green); }
+  .tab[data-tab="social"].active  { border-bottom-color: var(--teal); }
+  .tab[data-tab="create"].active  { border-bottom-color: var(--lavender); }
+  .tab[data-tab="explore"].active { border-bottom-color: var(--orange); }
+  .tab[data-tab="consume"].active  { border-bottom-color: var(--teal); }
+  .tab[data-tab="timeline"].active { border-bottom-color: var(--pink); }
+  .tab[data-tab="growth"].active  { border-bottom-color: var(--lavender); }
+  .tab[data-tab="foundations"].active { border-bottom-color: var(--gold); }
+  .tab[data-tab="claude"].active { border-bottom-color: var(--lavender); }
+
+  /* ROI KEY POPUP */
+  .roi-key-popup {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .roi-key-popup.open { opacity: 1; pointer-events: all; }
+  .roi-key-box {
+    background: var(--surface); border: 1px solid var(--border);
+    width: min(420px, calc(100vw - 2rem));
+    padding: 1.5rem; box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    transform: translateY(10px); transition: transform 0.25s;
+  }
+  .roi-key-popup.open .roi-key-box { transform: translateY(0); }
+  .roi-key-title {
+    font-size: 0.48rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dim); margin-bottom: 1.25rem;
+  }
+  .roi-key-row {
+    display: flex; gap: 1rem; padding: 0.75rem 0;
+    border-bottom: 1px solid var(--surface2); align-items: flex-start;
+  }
+  .roi-key-row:last-of-type { border-bottom: none; }
+  .roi-key-orb {
+    width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 0.25rem;
+  }
+  .roi-key-colour {
+    font-size: 0.6rem; font-weight: 500; min-width: 3.5rem; flex-shrink: 0;
+  }
+  .roi-key-rule { font-size: 0.6rem; color: var(--soft); line-height: 1.55; flex: 1; }
+  .roi-key-close {
+    width: 100%; margin-top: 1.25rem;
+    background: none; border: 1px solid var(--border);
+    color: var(--dim); font-family: 'DM Mono', monospace;
+    font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.55rem; cursor: pointer; transition: all 0.2s;
+  }
+  .roi-key-close:hover { border-color: var(--lavender); color: var(--lavender); }
+  .foundations-intro {
+    font-size: 0.65rem; color: var(--soft); font-style: italic; line-height: 1.75;
+    padding: 0.75rem 1rem; background: var(--surface);
+    border-left: 2px solid var(--gold); margin-bottom: 1.5rem;
+  }
+  .week-label {
+    font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dim); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.75rem;
+  }
+  .week-reset-btn {
+    font-size: 0.46rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.15rem 0.5rem; border: 1px solid var(--border); color: var(--dim);
+    background: none; cursor: pointer; font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+  }
+  .week-reset-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .foundation-item {
+    display: flex; gap: 0.75rem; padding: 0.7rem 0;
+    border-bottom: 1px solid var(--surface2);
+    cursor: pointer; align-items: flex-start; transition: opacity 0.15s;
+  }
+  .foundation-item:hover { opacity: 0.8; }
+  .foundation-item:last-child { border-bottom: none; }
+  .foundation-item.checked .cb { background: var(--gold); border-color: var(--gold); }
+  .foundation-item.checked .cb::after {
+    content: ''; position: absolute; left: 2px; top: 0;
+    width: 5px; height: 8px; border: 1.5px solid var(--bg);
+    border-top: none; border-left: none; transform: rotate(45deg);
+  }
+  .foundation-item.checked .mt { opacity: 0.35; text-decoration: line-through; }
+  .fi-why { font-size: 0.57rem; color: var(--dim); font-style: italic; margin-top: 0.2rem; line-height: 1.4; }
+
+  /* ── MILESTONE INFO POPUP ── */
+  .ms-info-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1px solid var(--dim); color: var(--dim);
+    font-size: 0.45rem; cursor: pointer; flex-shrink: 0;
+    transition: all 0.15s; user-select: none; margin-left: 0.4rem;
+    font-style: normal; line-height: 1;
+  }
+  .ms-info-btn:hover { border-color: var(--lavender); color: var(--lavender); }
+
+  .info-popup-overlay {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,0.65); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .info-popup-overlay.open { opacity: 1; pointer-events: all; }
+  .info-popup {
+    background: var(--surface); border: 1px solid var(--border);
+    width: min(480px, calc(100vw - 2rem));
+    padding: 1.5rem; box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    transform: translateY(10px); transition: transform 0.25s;
+  }
+  .info-popup-overlay.open .info-popup { transform: translateY(0); }
+  .info-popup-pct {
+    font-family: 'Cormorant Garamond', serif; font-size: 3rem;
+    font-weight: 300; line-height: 1; color: var(--gold); margin-bottom: 0.25rem;
+  }
+  .info-popup-label {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.3rem;
+    font-style: italic; margin-bottom: 0.75rem; color: var(--text);
+  }
+  .info-popup-desc {
+    font-size: 0.65rem; color: var(--soft); font-style: italic;
+    line-height: 1.7; margin-bottom: 1.25rem;
+    padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+  }
+  .info-popup-reqs-label {
+    font-size: 0.48rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--dim); margin-bottom: 0.65rem;
+  }
+  .info-req-item {
+    display: flex; gap: 0.6rem; align-items: flex-start;
+    font-size: 0.62rem; line-height: 1.5; padding: 0.3rem 0;
+    border-bottom: 1px solid var(--surface2); color: var(--soft);
+  }
+  .info-req-item:last-child { border-bottom: none; }
+  .info-req-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--lavender); flex-shrink: 0; margin-top: 0.45rem;
+  }
+  .info-popup-close {
+    width: 100%; margin-top: 1.25rem;
+    background: none; border: 1px solid var(--border);
+    color: var(--dim); font-family: 'DM Mono', monospace;
+    font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.55rem; cursor: pointer; transition: all 0.2s;
+  }
+  .info-popup-close:hover { border-color: var(--lavender); color: var(--lavender); }
+
+  /* PANELS */
+  .panel { display: none; max-width: 800px; margin: 0 auto; padding: 2rem; }
+  .panel.active { display: block; }
+
+  /* TYPOGRAPHY */
+  .sec-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; font-style: italic; }
+  .sec-sub { font-size: 0.58rem; color: var(--dim); letter-spacing: 0.1em; margin-top: 0.2rem; margin-bottom: 1rem; }
+  .sec-vision {
+    font-size: 0.67rem; color: var(--soft); line-height: 1.75;
+    padding: 0.75rem 1rem; background: var(--surface);
+    border-left: 2px solid var(--border); font-style: italic; margin-bottom: 1.5rem;
+  }
+
+  /* MILESTONES */
+  .group { margin-bottom: 2rem; }
+  .group-label {
+    font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dim); padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border); margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .badge {
+    font-size: 0.46rem; letter-spacing: 0.08em; padding: 0.12rem 0.4rem; border-radius: 2px;
+  }
+  .badge-h { background: rgba(125,217,168,0.12); color: var(--g); }
+  .badge-m { background: rgba(240,201,122,0.12); color: var(--y); }
+  .badge-l { background: rgba(240,168,122,0.12); color: var(--o); }
+
+  .ms {
+    display: flex; gap: 0.75rem; padding: 0.65rem 0;
+    border-bottom: 1px solid var(--surface2);
+    cursor: pointer; align-items: flex-start;
+    transition: opacity 0.15s;
+  }
+  .ms:hover { opacity: 0.8; }
+  .ms:last-child { border-bottom: none; }
+  .cb {
+    width: 14px; height: 14px; border: 1.5px solid var(--dim);
+    flex-shrink: 0; margin-top: 0.2rem; position: relative; transition: all 0.2s;
+  }
+  .ms.checked .cb { background: var(--green); border-color: var(--green); }
+  .ms.checked .cb::after {
+    content: ''; position: absolute; left: 2px; top: 0;
+    width: 5px; height: 8px; border: 1.5px solid var(--bg);
+    border-top: none; border-left: none; transform: rotate(45deg);
+  }
+  .mc { flex: 1; }
+  .mt { font-size: 0.71rem; line-height: 1.5; transition: opacity 0.2s; }
+  .ms.checked .mt { opacity: 0.3; text-decoration: line-through; }
+  .mn { font-size: 0.59rem; color: var(--dim); margin-top: 0.2rem; font-style: italic; line-height: 1.4; }
+
+  /* NOTES */
+  .notes-block { margin-top: 2rem; border-top: 1px solid var(--border); padding-top: 1.25rem; }
+  .notes-label { font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.5rem; }
+  textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.67rem;
+    padding: 0.75rem; resize: vertical; min-height: 56px; outline: none;
+    line-height: 1.6; transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--lavender); }
+  textarea::placeholder { color: var(--dim); font-style: italic; }
+
+  /* ── DAILY PANEL ── */
+  .roi-key {
+    display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+    padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--border);
+    font-size: 0.58rem; color: var(--soft);
+  }
+  .roi-key-item { display: flex; align-items: center; gap: 0.35rem; }
+  .rk-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Today status */
+  .today-box {
+    display: flex; align-items: center; gap: 1.25rem;
+    padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+    border: 1px solid var(--border); background: var(--surface);
+    transition: border-color 0.4s;
+  }
+  .today-orb {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--border); flex-shrink: 0;
+    transition: background 0.4s, box-shadow 0.4s;
+  }
+  .today-label { font-size: 0.5rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.25rem; }
+  .today-msg { font-size: 0.7rem; line-height: 1.5; }
+
+  /* Score breakdown */
+  .score-row {
+    display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .score-chip {
+    font-size: 0.58rem; padding: 0.25rem 0.6rem;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--dim); transition: all 0.3s;
+  }
+  .score-chip.lit-g { border-color: var(--g); color: var(--g); background: rgba(125,217,168,0.08); }
+  .score-chip.lit-y { border-color: var(--y); color: var(--y); background: rgba(240,201,122,0.08); }
+  .score-chip.lit-o { border-color: var(--o); color: var(--o); background: rgba(240,168,122,0.08); }
+
+  /* Action cards */
+  .action-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+    gap: 0.65rem; margin-bottom: 2rem;
+  }
+  .ac {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 0.85rem; cursor: pointer; position: relative;
+    transition: opacity 0.2s, border-color 0.2s; user-select: none;
+    overflow: hidden;
+  }
+  .ac::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; transition: background 0.2s;
+  }
+  .ac.rh::before { background: var(--g); }
+  .ac.rm::before { background: var(--y); }
+  .ac.rl::before { background: var(--o); }
+  .ac.done { opacity: 0.45; }
+  .ac-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.4rem; }
+  .ac-icon { font-size: 1.1rem; }
+  .ac-tag { font-size: 0.44rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.1rem 0.3rem; border-radius: 1px; }
+  .rh .ac-tag { background: rgba(125,217,168,0.12); color: var(--g); }
+  .rm .ac-tag { background: rgba(240,201,122,0.12); color: var(--y); }
+  .rl .ac-tag { background: rgba(240,168,122,0.12); color: var(--o); }
+  .ac-name { font-size: 0.63rem; line-height: 1.4; margin-bottom: 0.2rem; }
+  .ac.done .ac-name { text-decoration: line-through; }
+  .ac-why { font-size: 0.55rem; color: var(--dim); font-style: italic; line-height: 1.4; }
+
+  /* 90-day grid */
+  .grid-wrap { margin-top: 2rem; }
+  .grid-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+  .grid-title { font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .grid-legend { display: flex; gap: 0.6rem; }
+  .gl-item { display: flex; align-items: center; gap: 0.2rem; font-size: 0.48rem; color: var(--dim); }
+  .gl-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .dot-grid { display: flex; flex-wrap: wrap; gap: 3px; }
+  .dd {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border); position: relative; flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+  .dd:hover { transform: scale(1.5); z-index: 2; }
+  .dd.is-today { outline: 2px solid var(--lavender); outline-offset: 1px; }
+  .dd[data-s="green"]  { background: var(--g); box-shadow: 0 0 4px rgba(125,217,168,0.5); }
+  .dd[data-s="yellow"] { background: var(--y); box-shadow: 0 0 4px rgba(240,201,122,0.5); }
+  .dd[data-s="orange"] { background: var(--o); box-shadow: 0 0 4px rgba(240,168,122,0.4); }
+  .dd[data-s="red"]    { background: var(--r); box-shadow: 0 0 4px rgba(240,122,122,0.4); }
+  .dd .tip {
+    position: absolute; bottom: 140%; left: 50%; transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border);
+    font-size: 0.5rem; padding: 0.2rem 0.45rem; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s; z-index: 10;
+    color: var(--text);
+  }
+  .dd:hover .tip { opacity: 1; }
+
+  /* ENGINE */
+  .eng-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border); margin-bottom: 2rem;
+  }
+  .eng-stat {
+    background: var(--surface); padding: 0.75rem;
+    text-align: center; display: flex; flex-direction: column; gap: 0.2rem;
+  }
+  .eng-num { font-family: 'Cormorant Garamond', serif; font-size: 2rem; line-height: 1; }
+  .eng-lbl { font-size: 0.48rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface); border: 1px solid var(--pink); color: var(--pink);
+    font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 0.55rem 1.4rem; opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s; z-index: 999;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* FOOTER */
+  .footer {
+    max-width: 800px; margin: 2rem auto 0; padding: 0 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.52rem; color: var(--dim); letter-spacing: 0.1em;
+  }
+  .reset-btn {
+    background: none; border: 1px solid var(--border); color: var(--dim);
+    font-family: 'DM Mono', monospace; font-size: 0.52rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.3rem 0.65rem; cursor: pointer; transition: color 0.2s, border-color 0.2s;
+  }
+  .reset-btn:hover { color: var(--red); border-color: var(--red); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  .panel.active > * { animation: fadeUp 0.3s ease both; }
+
+  /* DAY DETAIL MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    width: min(520px, calc(100vw - 2rem)); max-height: 80vh;
+    overflow-y: auto; padding: 1.5rem;
+    transform: translateY(12px); transition: transform 0.25s;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);
+  }
+  .modal-date { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 300; }
+  .modal-colour {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.55rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim);
+  }
+  .modal-orb {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .modal-close {
+    background: none; border: none; color: var(--dim); cursor: pointer;
+    font-size: 1.1rem; padding: 0.2rem 0.4rem; line-height: 1;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-section-label {
+    font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--dim); margin-bottom: 0.6rem; margin-top: 1.1rem;
+  }
+  .modal-actions {
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .modal-action-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 0.67rem; padding: 0.35rem 0;
+    border-bottom: 1px solid var(--surface2); color: var(--text);
+  }
+  .modal-action-item:last-child { border-bottom: none; }
+  .modal-action-item .ac-icon { font-size: 0.9rem; }
+  .modal-action-tag {
+    font-size: 0.44rem; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.1rem 0.3rem; margin-left: auto; flex-shrink: 0;
+  }
+  .tag-h { background: rgba(125,217,168,0.12); color: var(--g); }
+  .tag-m { background: rgba(240,201,122,0.12); color: var(--y); }
+  .tag-l { background: rgba(240,168,122,0.12); color: var(--o); }
+  .modal-note {
+    font-size: 0.67rem; color: var(--soft); font-style: italic; line-height: 1.7;
+    padding: 0.65rem 0.85rem; background: var(--surface2);
+    border-left: 2px solid var(--border);
+  }
+  .modal-empty { font-size: 0.65rem; color: var(--dim); font-style: italic; }
+
+  /* modal tabs */
+  .modal-tabs {
+    display: flex; gap: 0; margin: 0 -1.5rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .modal-tabs::-webkit-scrollbar { display: none; }
+  .modal-tab {
+    padding: 0.6rem 1rem; font-size: 0.52rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--dim); cursor: pointer;
+    border-bottom: 2px solid transparent; white-space: nowrap;
+    transition: color 0.15s; user-select: none; flex-shrink: 0;
+  }
+  .modal-tab:hover { color: var(--soft); }
+  .modal-tab.active { color: var(--text); border-bottom-color: var(--lavender); }
+  .modal-pane { display: none; }
+  .modal-pane.active { display: block; }
+
+  /* edit action grid inside modal */
+  .modal-action-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.5rem; margin-bottom: 1.25rem;
+  }
+  .mac {
+    background: var(--surface2); border: 1px solid var(--border);
+    padding: 0.6rem 0.7rem; cursor: pointer; position: relative;
+    transition: opacity 0.15s, border-color 0.15s; user-select: none;
+    display: flex; flex-direction: column; gap: 0.25rem;
+  }
+  .mac::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .mac.mah::before { background: var(--g); }
+  .mac.mam::before { background: var(--y); }
+  .mac.mal::before { background: var(--o); }
+  .mac.mac-done { border-color: var(--g); background: rgba(125,217,168,0.06); }
+  .mac-top { display: flex; justify-content: space-between; align-items: center; }
+  .mac-icon { font-size: 1rem; }
+  .mac-check { width: 11px; height: 11px; border: 1.5px solid var(--dim); position: relative; transition: all 0.15s; }
+  .mac.mac-done .mac-check { background: var(--g); border-color: var(--g); }
+  .mac.mac-done .mac-check::after {
+    content: ''; position: absolute; left: 1px; top: -1px;
+    width: 4px; height: 7px; border: 1.5px solid var(--bg);
+    border-top: none; border-left: none; transform: rotate(45deg);
+  }
+  .mac-name { font-size: 0.58rem; line-height: 1.35; }
+  .mac-tag { font-size: 0.42rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.08rem 0.25rem; width: fit-content; }
+
+  /* note tabs inside edit pane */
+  .modal-note-tabs {
+    display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.75rem;
+  }
+  .mnt-btn {
+    font-size: 0.5rem; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.2rem 0.55rem; border: 1px solid var(--border);
+    background: var(--surface2); color: var(--dim); cursor: pointer;
+    transition: all 0.15s; user-select: none;
+  }
+  .mnt-btn:hover { color: var(--soft); }
+  .mnt-btn.active { border-color: var(--lavender); color: var(--lavender); background: rgba(184,169,240,0.07); }
+  .modal-note-area { display: none; }
+  .modal-note-area.active { display: block; }
+  .modal-note-area textarea {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.63rem;
+    padding: 0.65rem; resize: vertical; min-height: 64px; outline: none;
+    line-height: 1.6; transition: border-color 0.2s;
+  }
+  .modal-note-area textarea:focus { border-color: var(--lavender); }
+
+  .modal-save-btn {
+    width: 100%; margin-top: 1rem;
+    background: rgba(184,169,240,0.1); border: 1px solid var(--lavender);
+    color: var(--lavender); font-family: 'DM Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase;
+    padding: 0.6rem; cursor: pointer; transition: all 0.2s;
+  }
+  .modal-save-btn:hover { background: rgba(184,169,240,0.18); }
+
+  /* TIMELINE */
+  .tl-month {
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .tl-header {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 1rem;
+  }
+  .tl-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem; font-weight: 300; line-height: 1;
+    color: var(--dim); min-width: 2rem; flex-shrink: 0;
+  }
+  .tl-info { flex: 1; }
+  .tl-dates { font-size: 0.52rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.25rem; }
+  .tl-identity { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-style: italic; margin-bottom: 0.25rem; }
+  .tl-focus { font-size: 0.63rem; color: var(--soft); line-height: 1.5; }
+  .tl-win {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.62rem; color: var(--dim); line-height: 1.6;
+    border-bottom: 1px solid var(--border);
+    font-style: italic;
+  }
+  .tl-win strong { color: var(--gold); font-style: normal; }
+  .tl-checks { padding: 0.5rem 1.25rem 0.75rem; }
+  .tl-check {
+    display: flex; gap: 0.75rem; padding: 0.5rem 0;
+    border-bottom: 1px solid var(--surface2);
+    cursor: pointer; align-items: flex-start;
+    font-size: 0.68rem; line-height: 1.5;
+    transition: opacity 0.15s;
+  }
+  .tl-check:hover { opacity: 0.8; }
+  .tl-check:last-child { border-bottom: none; }
+  .tl-check.checked { opacity: 0.4; }
+  .tl-check.checked .tl-text { text-decoration: line-through; }
+  .tl-cb {
+    width: 13px; height: 13px; border: 1.5px solid var(--dim);
+    flex-shrink: 0; margin-top: 0.2rem; position: relative; transition: all 0.2s;
+  }
+  .tl-check.checked .tl-cb { background: var(--green); border-color: var(--green); }
+  .tl-check.checked .tl-cb::after {
+    content: ''; position: absolute; left: 2px; top: 0;
+    width: 4px; height: 7px; border: 1.5px solid var(--bg);
+    border-top: none; border-left: none; transform: rotate(45deg);
+  }
+  .tl-progress {
+    height: 2px; background: var(--border);
+  }
+  .tl-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--lavender), var(--pink));
+    transition: width 0.4s ease;
+  }
+  /* RESET MODAL */
+  .reset-modal-overlay {
+    position: fixed; inset: 0; z-index: 400;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .reset-modal-overlay.open { opacity: 1; pointer-events: all; }
+  .reset-modal {
+    background: var(--surface); border: 1px solid var(--border);
+    width: min(400px, calc(100vw - 2rem));
+    padding: 1.75rem; box-shadow: 0 16px 48px rgba(0,0,0,0.6);
+    transform: translateY(10px); transition: transform 0.25s;
+  }
+  .reset-modal-overlay.open .reset-modal { transform: translateY(0); }
+  .reset-modal-step { display: none; }
+  .reset-modal-step.active { display: block; }
+  .reset-modal-title {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.4rem;
+    font-style: italic; margin-bottom: 0.5rem;
+  }
+  .reset-modal-body {
+    font-size: 0.63rem; color: var(--soft); line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+  .reset-modal-list {
+    font-size: 0.6rem; color: var(--dim); line-height: 2;
+    margin-bottom: 1.5rem; padding-left: 0;
+    border-left: 2px solid var(--border); padding-left: 0.75rem;
+  }
+  .reset-modal-btns { display: flex; gap: 0.65rem; }
+  .reset-confirm-btn {
+    flex: 1; background: none; border: 1px solid var(--red);
+    color: var(--red); font-family: 'DM Mono', monospace;
+    font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.65rem; cursor: pointer; transition: all 0.2s;
+  }
+  .reset-confirm-btn:hover { background: rgba(240,122,122,0.1); }
+  .reset-cancel-btn {
+    flex: 1; background: none; border: 1px solid var(--border);
+    color: var(--dim); font-family: 'DM Mono', monospace;
+    font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.65rem; cursor: pointer; transition: all 0.2s;
+  }
+  .reset-cancel-btn:hover { border-color: var(--soft); color: var(--soft); }
+  .reset-final-btn {
+    width: 100%; background: none; border: 1px solid var(--red);
+    color: var(--red); font-family: 'DM Mono', monospace;
+    font-size: 0.52rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.65rem; cursor: pointer; transition: all 0.2s; margin-top: 0.5rem;
+  }
+  .reset-final-btn:hover { background: rgba(240,122,122,0.1); }
+  .growth-score-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--border); border: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .growth-stat {
+    background: var(--surface); padding: 0.85rem 1rem;
+    display: flex; flex-direction: column; gap: 0.2rem; align-items: center;
+  }
+  .growth-num {
+    font-family: 'Cormorant Garamond', serif; font-size: 2rem; line-height: 1;
+  }
+  .growth-lbl { font-size: 0.46rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-align: center; }
+
+  /* graph */
+  .graph-wrap {
+    position: relative; margin-bottom: 2.5rem;
+    border: 1px solid var(--border); background: var(--surface);
+    padding: 1.25rem 1.25rem 0.75rem;
+  }
+  .graph-title-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem;
+  }
+  .graph-title { font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
+  .graph-legend { display: flex; gap: 0.85rem; }
+  .graph-legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.46rem; color: var(--dim); }
+  .graph-legend-line { width: 14px; height: 2px; }
+  canvas#growthChart { width: 100% !important; display: block; }
+
+  /* milestone reward cards */
+  .milestone-grid {
+    display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem;
+  }
+  .reward-card {
+    border: 1px solid var(--border); background: var(--surface);
+    overflow: hidden; transition: border-color 0.2s;
+  }
+  .reward-card.unlocked { border-color: var(--gold); }
+  .reward-card.claimed  { border-color: var(--g); opacity: 0.7; }
+  .reward-card-top {
+    display: flex; align-items: center; gap: 1rem; padding: 0.85rem 1rem;
+  }
+  .reward-pct {
+    font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300;
+    line-height: 1; min-width: 3.5rem; flex-shrink: 0;
+  }
+  .reward-pct.dim-pct { color: var(--dim); }
+  .reward-pct.gold-pct { color: var(--gold); }
+  .reward-pct.green-pct { color: var(--g); }
+  .reward-meta { flex: 1; }
+  .reward-threshold { font-size: 0.5rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-bottom: 0.2rem; }
+  .reward-name {
+    font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; line-height: 1.3;
+    color: var(--soft);
+  }
+  .reward-name.filled { color: var(--text); }
+  .reward-progress {
+    height: 2px; background: var(--border);
+  }
+  .reward-progress-fill {
+    height: 100%; transition: width 0.6s ease;
+  }
+  .reward-status-badge {
+    font-size: 0.46rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.15rem 0.45rem; border: 1px solid; flex-shrink: 0;
+  }
+  .badge-locked  { color: var(--dim); border-color: var(--border); }
+  .badge-unlocked { color: var(--gold); border-color: var(--gold); background: rgba(240,201,122,0.08); }
+  .badge-claimed  { color: var(--g); border-color: var(--g); background: rgba(125,217,168,0.08); }
+
+  /* reward edit fields */
+  .reward-edit {
+    padding: 0 1rem 0.85rem; display: flex; flex-direction: column; gap: 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .reward-edit-row { display: flex; gap: 0.5rem; align-items: center; }
+  .reward-edit-label {
+    font-size: 0.47rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--dim); min-width: 3.5rem; flex-shrink: 0;
+  }
+  .reward-edit input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); font-family: 'DM Mono', monospace; font-size: 0.63rem;
+    padding: 0.35rem 0.55rem; outline: none; transition: border-color 0.2s;
+  }
+  .reward-edit input:focus { border-color: var(--lavender); }
+  .reward-edit input::placeholder { color: var(--dim); font-style: italic; }
+
+  /* accountability section */
+  .pact-section { margin-bottom: 2rem; }
+  .pact-intro {
+    font-size: 0.65rem; color: var(--soft); font-style: italic; line-height: 1.75;
+    padding: 0.75rem 1rem; background: var(--surface);
+    border-left: 2px solid var(--lavender); margin-bottom: 1.25rem;
+  }
+  .claim-btn {
+    font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.25rem 0.65rem; border: 1px solid var(--gold); color: var(--gold);
+    background: rgba(240,201,122,0.07); cursor: pointer; transition: all 0.2s;
+    font-family: 'DM Mono', monospace; flex-shrink: 0;
+  }
+  .claim-btn:hover { background: rgba(240,201,122,0.15); }
+  .claim-btn:disabled { opacity: 0.35; cursor: default; }
+  .claim-btn.claimed-btn { border-color: var(--g); color: var(--g); background: rgba(125,217,168,0.07); }
+
+  /* ── BLUE STATES ── */
+  .dd[data-s="blue"] { background:#4a7aaa; box-shadow:0 0 4px rgba(74,122,170,0.5); }
+
+  [data-theme="dark"] body.blue-soft { --bg:#141c2e; --surface:#18223a; --surface2:#1c2840; --border:#253050; --text:#c0ccee; --dim:#4a5a80; --soft:#7080aa; background:#141c2e !important; }
+  [data-theme="light"] body.blue-soft { --bg:#d8e4f8; --surface:#e4eeff; --surface2:#ccd8f0; --border:#a0b4d8; --text:#1a2448; --dim:#6070a0; --soft:#3a4a80; background:#d8e4f8 !important; }
+  [data-theme="dark"] body.blue-alarm { --bg:#1c0808; --surface:#240c0c; --surface2:#2c1010; --border:#3c1818; --text:#f0cccc; --dim:#7a3030; --soft:#bb6060; background:#1c0808 !important; }
+  [data-theme="light"] body.blue-alarm { --bg:#fce8e8; --surface:#fff0f0; --surface2:#f8dada; --border:#e0a0a0; --text:#2a0808; --dim:#a05050; --soft:#7a2020; background:#fce8e8 !important; }
+
+  @keyframes sirenPulse { 0% { box-shadow:inset 0 0 0 rgba(240,60,60,0); } 50% { box-shadow:inset 0 0 90px rgba(240,60,60,0.22); } 100% { box-shadow:inset 0 0 0 rgba(240,60,60,0); } }
+  @keyframes orbSiren { 0%,100% { box-shadow:0 0 8px rgba(240,60,60,0.5); transform:scale(1); } 50% { box-shadow:0 0 32px rgba(240,60,60,1),0 0 60px rgba(240,60,60,0.4); transform:scale(1.07); } }
+  [data-theme="dark"] body.blue-alarm { animation:sirenPulse 1.2s ease-in-out infinite; }
+  body.blue-alarm .today-orb { animation:orbSiren 1.2s ease-in-out infinite; }
+  @keyframes softPulse { 0% { box-shadow:inset 0 0 0 rgba(80,120,220,0); } 50% { box-shadow:inset 0 0 50px rgba(80,120,220,0.12); } 100% { box-shadow:inset 0 0 0 rgba(80,120,220,0); } }
+  body.blue-soft { animation:softPulse 2s ease-in-out infinite; }
+
+  /* ── COACH WIDGET ── */
+  .coach-bubble { position:fixed; top:4rem; right:1.25rem; z-index:150; display:flex; flex-direction:column; align-items:flex-end; gap:0.4rem; }
+  .coach-trigger { display:flex; align-items:center; gap:0.5rem; background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:0.3rem 0.75rem 0.3rem 0.4rem; cursor:pointer; transition:all 0.2s; box-shadow:0 2px 12px var(--shadow); user-select:none; }
+  .coach-trigger:hover { border-color:var(--lavender); }
+  .coach-emoji { width:28px; height:28px; border-radius:50%; background:white; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+  .coach-greeting { font-size:0.5rem; letter-spacing:0.06em; color:var(--soft); max-width:120px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .coach-panel { width:300px; background:var(--surface); border:1px solid var(--border); box-shadow:0 8px 32px var(--shadow); display:none; flex-direction:column; max-height:420px; }
+  .coach-panel.open { display:flex; }
+  .coach-panel-header { padding:0.65rem 0.85rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+  .coach-panel-title { font-size:0.5rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--dim); }
+  .coach-panel-close { background:none; border:none; color:var(--dim); cursor:pointer; font-size:0.75rem; padding:0; line-height:1; }
+  .coach-panel-close:hover { color:var(--text); }
+  .coach-messages { flex:1; overflow-y:auto; padding:0.75rem; display:flex; flex-direction:column; gap:0.6rem; min-height:120px; }
+  .coach-msg { font-size:0.63rem; line-height:1.65; padding:0.55rem 0.75rem; white-space:pre-wrap; }
+  .coach-msg.coach { background:rgba(184,169,240,0.08); border-left:2px solid var(--lavender); color:var(--text); }
+  .coach-msg.user  { background:var(--surface2); border-right:2px solid var(--border); color:var(--soft); text-align:right; }
+  .coach-input-row { display:flex; gap:0.4rem; padding:0.6rem; border-top:1px solid var(--border); flex-shrink:0; }
+  .coach-input { flex:1; background:var(--surface2); border:1px solid var(--border); color:var(--text); font-family:'DM Mono',monospace; font-size:0.6rem; padding:0.4rem 0.55rem; outline:none; resize:none; min-height:32px; max-height:80px; line-height:1.5; transition:border-color 0.2s; }
+  .coach-input:focus { border-color:var(--lavender); }
+  .coach-send { background:none; border:1px solid var(--lavender); color:var(--lavender); font-family:'DM Mono',monospace; font-size:0.46rem; letter-spacing:0.1em; text-transform:uppercase; padding:0.3rem 0.6rem; cursor:pointer; transition:all 0.2s; flex-shrink:0; align-self:flex-end; }
+  .coach-send:hover { background:var(--lavender); color:var(--bg); }
+</style>
+</head>
+<body>
+
+<div class="theme-btn" onclick="toggleTheme()">
+  <div class="pip"></div>
+  <span id="themeLabel">DAY MODE</span>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">Becoming — Summer 2026 · Vancouver · 131 days</div>
+  <h1>She's not<br>becoming her.<br>She <em>is</em> her.</h1>
+  <div class="vision">
+    A crew she actually hangs out with. Plans on the calendar. Money that isn't scary. A body she's proud of. A vibe that's unmistakably hers — the music, the wine, the way she gets dressed, the magazine she's building. She likes herself. Not loudly. Just quietly, congruently.
+  </div>
+</div>
+
+<!-- META ROW -->
+<div class="meta-row">
+  <div class="meta-item">
+    <div class="meta-label">Days to Summer</div>
+    <div class="meta-value" style="color:var(--pink)" id="daysLeft">—</div>
+  </div>
+  <div class="meta-item">
+    <div class="meta-label">Milestones</div>
+    <div class="meta-value" style="color:var(--green)" id="statDone">0</div>
+  </div>
+  <div class="meta-item">
+    <div class="meta-label">Green Days</div>
+    <div class="meta-value" style="color:var(--g)" id="statGreen">0</div>
+  </div>
+  <div class="overall-bar">
+    <div class="meta-label" id="barTitle">Next unlock → 10%</div>
+    <div class="bar-track"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+    <div class="meta-label" style="margin-top:6px" id="barLabel">loading…</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" data-tab="daily">✦ Today</div>
+  <div class="tab" data-tab="health">Health</div>
+  <div class="tab" data-tab="wealth">Wealth</div>
+  <div class="tab" data-tab="social">People</div>
+  <div class="tab" data-tab="create">Create</div>
+  <div class="tab" data-tab="explore">Explore</div>
+  <div class="tab" data-tab="consume">Consume</div>
+  <div class="tab" data-tab="engine">⚡ Engine</div>
+  <div class="tab" data-tab="timeline">📅 Timeline</div>
+  <div class="tab" data-tab="growth">📈 Growth</div>
+  <div class="tab" data-tab="foundations">🏗 Foundations</div>
+  <div class="tab" data-tab="claude">✦ Talk to Claude</div>
+</div>
+
+<!-- ══ DAILY ══ -->
+<div class="panel active" id="panel-daily">
+  <div class="sec-title">Today</div>
+  <div class="sec-sub">tap everything you did — your day gets scored in real time</div>
+
+  <div class="roi-key">
+    <div class="roi-key-item"><div class="rk-dot" style="background:var(--g)"></div>High ROI — builds the life</div>
+    <div class="roi-key-item"><div class="rk-dot" style="background:var(--y)"></div>Medium ROI — texture & self-trust</div>
+    <div class="roi-key-item"><div class="rk-dot" style="background:var(--o)"></div>Low ROI — enriching, not driving</div>
+  </div>
+
+  <div class="today-box" id="todayBox">
+    <div class="today-orb" id="todayOrb"></div>
+    <div>
+      <div class="today-label">Today's colour <span class="ms-info-btn" onclick="document.getElementById('roiKeyPopup').classList.add('open')" title="how colours are scored">i</span></div>
+      <div class="today-msg" id="todayMsg">Nothing logged yet — tap what you've done.</div>
+    </div>
+  </div>
+
+  <!-- Blue day log -->
+  <div id="blueDayLog" style="display:none;margin-bottom:1rem;padding:1rem;border:1px solid #4a7aaa;background:rgba(74,122,170,0.06);">
+    <div style="font-size:0.62rem;letter-spacing:0.08em;text-transform:uppercase;color:#7aaee8;margin-bottom:0.75rem;font-weight:700;">🔵 What's going on?</div>
+    <div id="blueLogEntries"></div>
+  </div>
+  <div class="score-row" id="scoreRow">
+    <div class="score-chip" id="chip-h">0 High ROI</div>
+    <div class="score-chip" id="chip-m">0 Medium</div>
+    <div class="score-chip" id="chip-l">0 Low ROI</div>
+  </div>
+
+  <div class="action-grid" id="actionGrid"></div>
+
+  <div class="grid-wrap">
+    <div class="grid-header">
+      <div class="grid-title">131-Day Record</div>
+      <div class="grid-legend">
+        <div class="gl-item"><div class="gl-dot" style="background:var(--g)"></div>green</div>
+        <div class="gl-item"><div class="gl-dot" style="background:var(--y)"></div>yellow</div>
+        <div class="gl-item"><div class="gl-dot" style="background:var(--o)"></div>orange</div>
+        <div class="gl-item"><div class="gl-dot" style="background:var(--r)"></div>red</div>
+      </div>
+    </div>
+    <div class="dot-grid" id="dotGrid"></div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">How is she today?</div>
+    <textarea id="note-daily" placeholder="one honest line. how are you?"></textarea>
+  </div>
+</div>
+
+<!-- ══ HEALTH ══ -->
+<div class="panel" id="panel-health">
+  <div class="sec-title">Health</div>
+  <div class="sec-sub">priority #1 · banging physique · glowing skin · hygiene & upkeep</div>
+  <div class="sec-vision">By summer: you move because you love her, not to punish her. You're strong, glowing, put-together. Physique + skin + hygiene — all three.</div>
+
+  <div class="group">
+    <div class="group-label">Foundation (Feb → Mar) <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="h1" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Choose one form of movement you actually enjoy — not what you think you should do</div>
+      <div class="mn">Pilates, dance, gym, swimming, walks. Enjoyment predicts consistency more than anything.</div>
+    </div></div>
+    <div class="ms" data-id="h2" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Schedule 3 workouts per week in your calendar — treat them like shifts</div>
+      <div class="mn">20–30 min is fine. Showing up matters more than duration.</div>
+    </div></div>
+    <div class="ms" data-id="h3" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Set a consistent sleep window — 7+ hours, asleep by midnight — and protect it for 2 weeks straight</div>
+      <div class="mn">Sleep timing matters as much as duration. Midnight is the cutoff — after that, even 8 hours hits different.</div>
+    </div></div>
+    <div class="ms" data-id="h4" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Build a 3-step skincare routine: cleanser, SPF, moisturiser — every morning</div>
+      <div class="mn">Consistency over products. SPF matters in Vancouver year-round.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Momentum (Mar → May) — Strength & Glow <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="h5" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Add resistance or strength training 2× per week</div>
+      <div class="mn">Naturally slim + muscle = the physique you're describing. This is the move.</div>
+    </div></div>
+    <div class="ms" data-id="h6" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Identify 3 meals you like that are also nourishing — make these your defaults</div>
+      <div class="mn">Not a diet. Just crowding out the stuff that makes you feel bleh.</div>
+    </div></div>
+    <div class="ms" data-id="h7" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Build a hygiene & upkeep routine — nails, hair, body — whatever "put together" means to you</div>
+      <div class="mn">Upkeep is an ongoing signal to yourself: I take care of her.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Living It (May → Jun) — Arrive <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="h8" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Wear something this summer that makes you feel genuinely good in your body — take a photo</div>
+      <div class="mn">The finish line isn't a size. It's this feeling.</div>
+    </div></div>
+    <div class="ms" data-id="h9" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Write one thing you genuinely like about your body. No qualifiers.</div>
+    </div></div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">Health notes</div>
+    <textarea id="note-health" placeholder="how does your body feel? what's working?"></textarea>
+  </div>
+</div>
+
+<!-- ══ WEALTH ══ -->
+<div class="panel" id="panel-wealth">
+  <div class="sec-title">Wealth</div>
+  <div class="sec-sub">priority #2 · part-time job you don't dread · savings · degree path · SFU/UBC</div>
+  <div class="sec-vision">Not rich — stable and moving. A job with decent hours. Money going into savings. The degree on an actual timeline. Security so you can afford the life — the trips, the nights out, all of it.</div>
+
+  <div class="group">
+    <div class="group-label">Foundation (Feb → Mar) — Clarity <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="w1" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Know your numbers: income, fixed costs, what's left — even roughly</div>
+      <div class="mn">Awareness alone reduces spending ~15%. Knowing kills the anxiety.</div>
+    </div></div>
+    <div class="ms" data-id="w2" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Research SFU/UBC requirements for your program — write the exact steps and deadlines</div>
+      <div class="mn">Unknown requirements stay scary. Concrete steps kill the fear.</div>
+    </div></div>
+    <div class="ms" data-id="w3" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Define your ideal job: hours, vibe, pay, commute. Then actually search for it.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Momentum (Mar → May) — Action <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="w4" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Apply to 3+ jobs that match your criteria — even if you're not 100% ready</div>
+    </div></div>
+    <div class="ms" data-id="w5" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Automate a savings transfer on payday — even $25. Set it, forget it.</div>
+      <div class="mn">Automation removes willpower from the equation entirely.</div>
+    </div></div>
+    <div class="ms" data-id="w6" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Take one concrete step toward your degree this month — email, course, application, meeting</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Living It (May → Jun) — Trajectory <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="w7" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Have a job you don't dread — or a firm plan and timeline to get one</div>
+    </div></div>
+    <div class="ms" data-id="w8" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Book or seriously plan one trip with friends for summer — put something on the calendar</div>
+      <div class="mn">Travel plans = something to move toward. Massive mental health ROI.</div>
+    </div></div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">Wealth notes</div>
+    <textarea id="note-wealth" placeholder="what's the plan? what's blocking you?"></textarea>
+  </div>
+</div>
+
+<!-- ══ SOCIAL ══ -->
+<div class="panel" id="panel-social">
+  <div class="sec-title">People & Love</div>
+  <div class="sec-sub">priority #1 · 3–4 close friends · a man · family ties · self-love</div>
+  <div class="sec-vision">This is the whole thing really. Community and experiences. A crew who wants to do cool things together — genuine bonds, trips, nights out. And a relationship with yourself that's honest and kind.</div>
+
+  <div class="group">
+    <div class="group-label">Foundation (Feb → Mar) — Reach <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="r1" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">List everyone who gives you energy vs. drains you — just to see it clearly</div>
+    </div></div>
+    <div class="ms" data-id="r2" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Text one person you've been meaning to reconnect with — today, just to say hi</div>
+      <div class="mn">Research shows initiating contact feels more awkward to us than them — they're almost always glad.</div>
+    </div></div>
+    <div class="ms" data-id="r3" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Say yes to one social thing you'd normally decline this week</div>
+      <div class="mn">Action before motivation. You don't wait to feel ready.</div>
+    </div></div>
+    <div class="ms" data-id="r4" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Journal honestly about what you want from your social life — be specific</div>
+      <div class="mn">You can't build what you haven't clearly pictured.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Momentum (Mar → May) — Deepen <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="r5" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Plan a 1:1 hangout with someone you want to be closer to</div>
+      <div class="mn">Group hangs maintain. 1:1 time deepens.</div>
+    </div></div>
+    <div class="ms" data-id="r6" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Enter one new social context — a class, event, club — even once</div>
+      <div class="mn">Most adult friendships form through repeated proximity. New environments = new people.</div>
+    </div></div>
+    <div class="ms" data-id="r7" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Have one honest conversation with someone you trust about how you've really been</div>
+    </div></div>
+    <div class="ms" data-id="r8" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Clarify what you actually want from a man right now — write it for yourself, honestly</div>
+      <div class="mn">You can't attract the right energy without knowing what you're looking for.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Living It (May → Jun) — Consolidate <span class="badge badge-h">HIGH ROI</span></div>
+    <div class="ms" data-id="r9" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Have 2+ people you could call on a bad day — this is the real measure</div>
+    </div></div>
+    <div class="ms" data-id="r10" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Do one thing purely for yourself this month — pleasurable, no productivity</div>
+      <div class="mn">Self-relationship is a relationship. It needs tending.</div>
+    </div></div>
+    <div class="ms" data-id="r11" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Say 3 things you actually like about yourself. Out loud. No qualifiers.</div>
+      <div class="mn">This will feel uncomfortable. That's exactly why it matters.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Plans & Experiences — the dream <span class="badge badge-l">VISION</span></div>
+    <div class="ms" data-id="r12" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Write a list of 5 things you want to do with your crew this summer — no budget filter yet</div>
+      <div class="mn">Night out, day trip, dinner, concert, road trip — just get it on paper.</div>
+    </div></div>
+    <div class="ms" data-id="r13" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Find one affordable trip or experience and send it to someone — make it real</div>
+      <div class="mn">Sharing a plan is a commitment. It moves from dream to calendar.</div>
+    </div></div>
+    <div class="ms" data-id="r14" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Actually go on one experience with friends before summer — even small</div>
+      <div class="mn">One real shared memory does more for a friendship than months of texting.</div>
+    </div></div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">People & love notes</div>
+    <textarea id="note-social" placeholder="who matters? who do you want to call in?"></textarea>
+  </div>
+</div>
+
+<!-- ══ TIMELINE ══ -->
+<div class="panel" id="panel-timeline">
+  <div class="sec-title">Timeline</div>
+  <div class="sec-sub">4 months · 3 chapters · what each season is actually about</div>
+  <div class="sec-vision">This isn't a to-do list. Each month has one identity — who she is during that period, what she's focused on, and what winning looks like. Everything else is secondary.</div>
+
+  <div id="timelineWrap"></div>
+
+  <div class="notes-block">
+    <div class="notes-label">Timeline notes — what's coming up, what are you planning?</div>
+    <textarea id="note-timeline" placeholder="upcoming events, dates to remember, things to plan for..."></textarea>
+  </div>
+</div>
+
+<!-- ══ CREATE ══ -->
+<div class="panel" id="panel-create">
+  <div class="sec-title">Create</div>
+  <div class="sec-sub">medium ROI · the magazine · making something real and yours</div>
+  <div class="sec-vision">The magazine is the flagship. Not because it has to be successful or impressive — but because making something that is genuinely yours builds a kind of self-trust you can't get anywhere else. Concept → content → real. That's the arc.</div>
+
+  <div class="group">
+    <div class="group-label">Concept <span class="badge badge-m">MEDIUM ROI</span></div>
+    <div class="ms" data-id="c1" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Define the magazine in one paragraph — who it's for, what it covers, what it feels like</div>
+      <div class="mn">Specificity separates projects from fantasies. Write it like you'd pitch it to someone you respect.</div>
+    </div></div>
+    <div class="ms" data-id="c2" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Build a mood board for the aesthetic — physical or digital</div>
+      <div class="mn">The visual identity needs to exist before the content does. What does it look like?</div>
+    </div></div>
+    <div class="ms" data-id="c3" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Decide the format — Substack, PDF zine, digital, print. What's the MVP?</div>
+      <div class="mn">The format shapes everything else. Pick one and commit.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Content <span class="badge badge-m">MEDIUM ROI</span></div>
+    <div class="ms" data-id="c4" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Write or commission one piece that could go in Issue 1</div>
+      <div class="mn">One real piece makes it real. Real beats conceptual every time.</div>
+    </div></div>
+    <div class="ms" data-id="c5" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Have 3+ pieces ready or in progress for Issue 1</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Launch <span class="badge badge-m">MEDIUM ROI</span></div>
+    <div class="ms" data-id="c6" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Set a soft launch date — even just sharing Issue 1 with 5 people you trust</div>
+      <div class="mn">A date makes it real. Without one, it stays a dream indefinitely.</div>
+    </div></div>
+    <div class="ms" data-id="c7" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Share Issue 1 — send it, post it, show someone. It's out.</div>
+      <div class="mn">Done is better than perfect. Always.</div>
+    </div></div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">Magazine notes</div>
+    <textarea id="note-create" placeholder="concept, ideas, what the first issue is actually about..."></textarea>
+  </div>
+</div>
+
+<!-- ══ EXPLORE ══ -->
+<div class="panel" id="panel-explore">
+  <div class="sec-title">Explore</div>
+  <div class="sec-sub">low ROI · embodied · things you do and build with your body and presence</div>
+  <div class="sec-vision">These are the things that make you interesting to yourself. Not skills for a CV — skills for a life. Portuguese so you can travel differently. Dance because your body deserves to move beautifully. A cuisine because knowing something deeply is its own kind of pleasure. Pick 2–3 this season and actually do them.</div>
+
+  <div class="group">
+    <div class="group-label">Language <span class="badge badge-l">EXPLORE</span></div>
+    <div class="ms" data-id="e1" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Start Portuguese — pick your method and commit to 10 min a day</div>
+      <div class="mn">Duolingo, a tutor, YouTube immersion — method matters less than consistency.</div>
+    </div></div>
+    <div class="ms" data-id="e2" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Have one full conversation in Portuguese — even badly, even short</div>
+      <div class="mn">Speaking it out loud changes everything. Discomfort = progress.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Movement <span class="badge badge-l">EXPLORE</span></div>
+    <div class="ms" data-id="e3" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Book one dance class — just to try it, no commitment required</div>
+      <div class="mn">Your body knowing how to move is one of the most quietly attractive things.</div>
+    </div></div>
+    <div class="ms" data-id="e4" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Book one singing lesson or vocal session</div>
+      <div class="mn">Not to become a singer. To know your voice better.</div>
+    </div></div>
+    <div class="ms" data-id="e5" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Book one tennis session — beginner or not, just get on a court</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Cuisine <span class="badge badge-l">EXPLORE</span></div>
+    <div class="ms" data-id="e6" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Choose one cuisine to actually learn this season — not just cook, but understand</div>
+      <div class="mn">Italian, Japanese, Lebanese, French — pick one and go deep. History, technique, ingredients.</div>
+    </div></div>
+    <div class="ms" data-id="e7" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Make one dish from that cuisine properly — sourced well, done right</div>
+      <div class="mn">Something you'd serve to people and feel proud of.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Space <span class="badge badge-l">EXPLORE</span></div>
+    <div class="ms" data-id="e8" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Bedroom curation — budget under $50</div>
+      <div class="mn">Lighting, a plant, rearranging, a print. One thing done with intention.</div>
+    </div></div>
+    <div class="ms" data-id="e9" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Create one corner or spot in your space that feels genuinely like hers</div>
+      <div class="mn">A reading nook, a vanity corner, a little altar. Somewhere that says: this is my life.</div>
+    </div></div>
+    <div class="ms" data-id="e10" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Kitchen curation — budget under $50</div>
+      <div class="mn">Lighting, a plant, rearranging, a print. One thing done with intention.</div>
+    </div></div>
+    <div class="ms" data-id="e11" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Living area curation — budget under $50</div>
+      <div class="mn">Lighting, a plant, rearranging, a print. One thing done with intention.</div>
+    </div></div>
+    <div class="ms" data-id="e12" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Bathroom curation — budget under $50</div>
+      <div class="mn">Lighting, a plant, rearranging, a print. One thing done with intention.</div>
+    </div></div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">Explore notes</div>
+    <textarea id="note-explore" placeholder="what are you learning? what's pulling you? what did you try?"></textarea>
+  </div>
+</div>
+
+<!-- ══ CONSUME ══ -->
+<div class="panel" id="panel-consume">
+  <div class="sec-title">Consume</div>
+  <div class="sec-sub">low ROI · sensory · what she takes in and how she moves through the world</div>
+  <div class="sec-vision">Not passive scrolling — intentional consumption. The films she watches, the music she knows, the wine she can talk about, the history she carries. What you consume becomes part of who you are. Curate it accordingly.</div>
+
+  <div class="group">
+    <div class="group-label">Fashion & Style <span class="badge badge-l">CONSUME</span></div>
+    <div class="ms" data-id="cs1" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Identify 3 people or accounts whose style genuinely resonates — study them</div>
+      <div class="mn">Not to copy. To understand what you're drawn to and why.</div>
+    </div></div>
+    <div class="ms" data-id="cs2" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Define your aesthetic in a few words or a reference — 90s model, clean girl, Italian summer, whatever it actually is</div>
+      <div class="mn">Naming it makes it easier to build toward it.</div>
+    </div></div>
+    <div class="ms" data-id="cs3" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Find one piece of clothing that genuinely feels like her and wear it</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Wine & Coffee <span class="badge badge-l">CONSUME</span></div>
+    <div class="ms" data-id="cs4" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Learn one wine region properly — grapes, taste profile, how to order it</div>
+      <div class="mn">Burgundy, Rioja, Barolo — pick one and go deep. Being able to talk about one thing well beats knowing everything superficially.</div>
+    </div></div>
+    <div class="ms" data-id="cs5" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Learn one coffee method or origin properly — not just how to drink it, but what makes it good</div>
+    </div></div>
+    <div class="ms" data-id="cs6" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Go somewhere specifically for the wine or coffee experience — a wine bar, a good café</div>
+      <div class="mn">Knowledge is one thing. Experiencing it in the right setting is another.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Art & Media <span class="badge badge-l">CONSUME</span></div>
+    <div class="ms" data-id="cs7" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Visit one gallery, exhibit, or culturally interesting space this season</div>
+      <div class="mn">Standing in front of real art does something that images on a screen don't.</div>
+    </div></div>
+    <div class="ms" data-id="cs8" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Watch one beautiful film that genuinely resonates with the vibe you're building</div>
+      <div class="mn">What you watch shapes what you think is possible for yourself.</div>
+    </div></div>
+    <div class="ms" data-id="cs9" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Read one book this season that genuinely interests you — not because you should</div>
+    </div></div>
+    <div class="ms" data-id="cs10" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Build a playlist that sounds like her — the one she puts on when she's getting ready</div>
+      <div class="mn">Music is mood. The right soundtrack changes how you move through a room.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Culture & Curiosity <span class="badge badge-l">CONSUME</span></div>
+    <div class="ms" data-id="cs11" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Learn something meaningful about Ghanaian history or culture — a book, a documentary, a deep read</div>
+      <div class="mn">Knowing where you come from changes how you carry yourself.</div>
+    </div></div>
+    <div class="ms" data-id="cs12" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Explore one aspect of Nigerian culture or heritage — music, food, history, literature</div>
+      <div class="mn">A quarter of you has a whole world in it. Get curious about it.</div>
+    </div></div>
+    <div class="ms" data-id="cs13" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Read or watch something about Brazil — its cities, culture, architecture, or people</div>
+      <div class="mn">Travelling somewhere you love starts long before you book the flight.</div>
+    </div></div>
+    <div class="ms" data-id="cs14" onclick="toggleM(this)"><div class="cb"></div><div class="mc">
+      <div class="mt">Read about one city that fascinates you — its urban planning, history, how it was built</div>
+      <div class="mn">Cities are just human decisions made physical. Understanding them changes how you see the world.</div>
+    </div></div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">Consume notes</div>
+    <textarea id="note-consume" placeholder="what are you watching, reading, listening to? what's shaping your taste?"></textarea>
+  </div>
+</div>
+
+<!-- ══ ENGINE ══ -->
+<div class="panel" id="panel-engine">
+  <div class="sec-title">The Engine</div>
+  <div class="sec-sub">for the days you literally cannot · keep the lights on · don't lose her</div>
+  <div class="sec-vision">This tab is for the hard days. Not the building days — those live in Today. This is the floor. Six things. If you only do these for 131 days straight, you'll still reach June genuinely different. Not as fast. But real.</div>
+
+  <div class="group-label" style="margin-bottom:0.5rem">Minimum Her — if all else fails, do these six <span class="badge badge-h">THE FLOOR</span></div>
+  <div style="font-size:0.6rem;color:var(--dim);font-style:italic;margin-bottom:1.25rem;line-height:1.6">Not a to-do list. An emergency protocol. These six things mean you didn't abandon her today.</div>
+  <div id="minList" style="margin-bottom:2rem;"></div>
+
+  <div class="group-label" style="margin-bottom:0.5rem">Your Dopamine Menu <span class="badge badge-m">SAVE YOUR GO-TO'S</span></div>
+  <div style="font-size:0.6rem;color:var(--dim);font-style:italic;margin-bottom:0.75rem;line-height:1.6">On a bad day you shouldn't have to think. Just pick one. Add the things that genuinely help — music, a show, a walk, a candle, whatever it is for you.</div>
+  <div id="dopamineMenu" style="margin-bottom:1rem;"></div>
+  <div style="display:flex;gap:0.5rem;margin-bottom:2rem;">
+    <input id="dopamineInput" type="text" placeholder="add something to your menu…"
+      style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:0.63rem;padding:0.4rem 0.65rem;outline:none;"
+      onkeydown="if(event.key==='Enter')addDopamineItem()">
+    <button onclick="addDopamineItem()"
+      style="background:none;border:1px solid var(--lavender);color:var(--lavender);font-family:'DM Mono',monospace;font-size:0.52rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.4rem 0.85rem;cursor:pointer;">
+      + add
+    </button>
+  </div>
+
+  <div class="group-label" style="margin-bottom:1rem">131-Day Record — click past days to manually log them</div>
+  <div class="dot-grid" id="engineGrid" style="margin-bottom:1.5rem;"></div>
+
+  <div class="eng-stats">
+    <div class="eng-stat">
+      <div class="eng-num" style="color:var(--g)" id="eg-green">0</div>
+      <div class="eng-lbl">Green</div>
+    </div>
+    <div class="eng-stat">
+      <div class="eng-num" style="color:var(--y)" id="eg-yellow">0</div>
+      <div class="eng-lbl">Yellow</div>
+    </div>
+    <div class="eng-stat">
+      <div class="eng-num" style="color:var(--o)" id="eg-orange">0</div>
+      <div class="eng-lbl">Orange</div>
+    </div>
+    <div class="eng-stat">
+      <div class="eng-num" style="color:var(--r)" id="eg-red">0</div>
+      <div class="eng-lbl">Red</div>
+    </div>
+  </div>
+
+  <div class="notes-block">
+    <div class="notes-label">What's been getting in the way?</div>
+    <textarea id="note-engine" placeholder="honest. no judgement. what's making the hard days hard?"></textarea>
+  </div>
+</div>
+
+<!-- ══ GROWTH ══ -->
+<div class="panel" id="panel-growth">
+  <div class="sec-title">Growth</div>
+  <div class="sec-sub">genuine progress · rewards · accountability pacts</div>
+  <div class="sec-vision">Growth here is real — it's calculated from green days, milestones hit, and consistency. Every 10% is a genuine unlock. Set a reward for each one and hold someone to it.</div>
+
+  <!-- summary stats -->
+  <div class="growth-score-row">
+    <div class="growth-stat">
+      <div class="growth-num" id="g-score" style="color:var(--lavender)">0%</div>
+      <div class="growth-lbl">Overall Growth</div>
+    </div>
+    <div class="growth-stat">
+      <div class="growth-num" id="g-streak" style="color:var(--g)">0</div>
+      <div class="growth-lbl">Current Streak</div>
+    </div>
+    <div class="growth-stat">
+      <div class="growth-num" id="g-green" style="color:var(--g)">0</div>
+      <div class="growth-lbl">Green Days</div>
+    </div>
+    <div class="growth-stat">
+      <div class="growth-num" id="g-unlocked" style="color:var(--gold)">0</div>
+      <div class="growth-lbl">Rewards Unlocked</div>
+    </div>
+  </div>
+
+  <!-- chart -->
+  <div class="graph-wrap">
+    <div class="graph-title-row">
+      <div class="graph-title">Overall Growth Score · 131 days</div>
+      <div class="graph-legend">
+        <div class="graph-legend-item"><div class="graph-legend-line" style="background:var(--lavender)"></div>growth score</div>
+        <div class="graph-legend-item"><div style="width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0"></div>milestone hit</div>
+      </div>
+    </div>
+    <canvas id="growthChart" height="180"></canvas>
+  </div>
+
+  <!-- reward milestones -->
+  <div class="sec-sub" style="margin-bottom:1rem">Milestone Rewards — unlock at every 10% growth</div>
+  <div class="pact-intro">Name the reward. Name the person who owes it to you. When you hit the threshold, claim it — and make them follow through.</div>
+  <div class="milestone-grid" id="rewardGrid"></div>
+
+  <div class="notes-block">
+    <div class="notes-label">Growth notes — what's shifting?</div>
+    <textarea id="note-growth" placeholder="where do you feel yourself changing? what's getting easier?"></textarea>
+  </div>
+</div>
+
+<!-- ══ FOUNDATIONS ══ -->
+<div class="panel" id="panel-foundations">
+  <div class="sec-title">Foundations</div>
+  <div class="sec-sub">weekly reset · set the week up so the week works</div>
+  <div class="foundations-intro">Once a week — Sunday works, whatever day works for you — go through this list. You're not doing these daily. You're making sure they're in place so the daily stuff has no excuses. No food = can't eat well. No clean gym clothes = skipped workout. These are the conditions for the life.</div>
+
+  <div class="week-label">
+    This Week's Reset
+    <button class="week-reset-btn" onclick="resetFoundations()">clear all</button>
+  </div>
+  <div id="foundationsList"></div>
+
+  <div class="notes-block" style="margin-top:1.5rem">
+    <div class="notes-label">What needs sorting this week?</div>
+    <textarea id="note-foundations" placeholder="errands, things to restock, anything to prep..."></textarea>
+  </div>
+</div>
+
+<!-- ══ TALK TO CLAUDE ══ -->
+<div class="panel" id="panel-claude">
+  <div class="sec-title">Talk to Claude</div>
+  <div class="sec-sub">your data · your patterns · real feedback</div>
+  <div style="font-size:0.65rem;color:var(--soft);font-style:italic;line-height:1.75;padding:0.75rem 1rem;background:var(--surface);border-left:2px solid var(--lavender);margin-bottom:1.5rem;">Claude has full context on your progress — every day logged, every colour, your notes, your streaks. Ask anything.</div>
+  <div id="claudeChatMessages" style="min-height:200px;max-height:420px;overflow-y:auto;border:1px solid var(--border);background:var(--surface);padding:1rem;margin-bottom:1rem;display:flex;flex-direction:column;gap:0.75rem;">
+    <div style="font-size:0.62rem;color:var(--dim);font-style:italic;text-align:center;padding:1rem 0;">Hit "Start" to open the conversation.</div>
+  </div>
+  <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;">
+    <textarea id="claudeChatInput" placeholder="ask something..." style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Mono',monospace;font-size:0.63rem;padding:0.6rem;resize:none;min-height:48px;outline:none;line-height:1.6;transition:border-color 0.2s;" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendClaudeMessage();}"></textarea>
+    <div style="display:flex;flex-direction:column;gap:0.4rem;">
+      <button onclick="sendClaudeMessage()" style="background:var(--surface);border:1px solid var(--lavender);color:var(--lavender);font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.5rem 0.85rem;cursor:pointer;white-space:nowrap;" onmouseover="this.style.background='var(--lavender)';this.style.color='var(--bg)'" onmouseout="this.style.background='var(--surface)';this.style.color='var(--lavender)'">send</button>
+      <button onclick="initClaudeChat()" style="background:var(--surface);border:1px solid var(--gold);color:var(--gold);font-family:'DM Mono',monospace;font-size:0.5rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.5rem 0.85rem;cursor:pointer;white-space:nowrap;" onmouseover="this.style.background='var(--gold)';this.style.color='var(--bg)'" onmouseout="this.style.background='var(--surface)';this.style.color='var(--gold)'">start</button>
+    </div>
+  </div>
+  <div style="font-size:0.48rem;color:var(--dim);letter-spacing:0.08em;">shift+enter for new line · enter to send</div>
+</div>
+
+<!-- ROI KEY POPUP -->
+<div class="roi-key-popup" id="roiKeyPopup" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="roi-key-box">
+    <div class="roi-key-title">What makes a day each colour</div>
+    <div class="roi-key-row">
+      <div class="roi-key-orb" style="background:var(--g)"></div>
+      <div class="roi-key-colour" style="color:var(--g)">Green</div>
+      <div class="roi-key-rule">3+ High ROI actions. This is exactly how change happens — just stay consistent.</div>
+    </div>
+    <div class="roi-key-row">
+      <div class="roi-key-orb" style="background:var(--y)"></div>
+      <div class="roi-key-colour" style="color:var(--y)">Yellow</div>
+      <div class="roi-key-rule">2 High ROI actions. OR 1 High ROI + 3 Medium ROI. Strong effort — one more push and it's green.</div>
+    </div>
+    <div class="roi-key-row">
+      <div class="roi-key-orb" style="background:var(--o)"></div>
+      <div class="roi-key-colour" style="color:var(--o)">Orange</div>
+      <div class="roi-key-rule">1 High ROI action (without enough Medium to bump it). OR 2+ Medium ROI only. You showed up — and that counts. But real change happens in the green and yellow days.</div>
+    </div>
+    <div class="roi-key-row">
+      <div class="roi-key-orb" style="background:var(--r)"></div>
+      <div class="roi-key-colour" style="color:var(--r)">Red</div>
+      <div class="roi-key-rule">Nothing logged, or only Low ROI actions. It happened. Note it, don't spiral.</div>
+    </div>
+    <div style="margin-top:1rem;padding:0.65rem 0.85rem;background:var(--surface2);border-left:2px solid var(--lavender);">
+      <div style="font-size:0.48rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--dim);margin-bottom:0.4rem;">High ROI actions</div>
+      <div style="font-size:0.6rem;color:var(--soft);line-height:1.65;">Worked out · Showed up to work/school · Reached out or made plans · Journalled or self-reflected · Slept 7+ hours by midnight</div>
+    </div>
+    <div style="margin-top:0.5rem;padding:0.65rem 0.85rem;background:var(--surface2);border-left:2px solid var(--y);">
+      <div style="font-size:0.48rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--dim);margin-bottom:0.4rem;">Medium ROI actions</div>
+      <div style="font-size:0.6rem;color:var(--soft);line-height:1.65;">Worked on the magazine · Skincare & hygiene · Got dressed intentionally · Ate something nourishing</div>
+    </div>
+    <div style="margin-top:0.5rem;padding:0.65rem 0.85rem;background:var(--surface2);border-left:2px solid var(--border);">
+      <div style="font-size:0.48rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--dim);margin-bottom:0.4rem;">Low ROI actions</div>
+      <div style="font-size:0.6rem;color:var(--soft);line-height:1.65;">Consumed culture intentionally · Practised Portuguese / dance / tennis / singing · Did something for my space</div>
+    </div>
+    <button class="roi-key-close" onclick="document.getElementById('roiKeyPopup').classList.remove('open')">close</button>
+  </div>
+</div>
+
+<!-- MILESTONE INFO POPUP -->
+<div class="info-popup-overlay" id="infoPopup" onclick="closeInfoPopup(event)">
+  <div class="info-popup">
+    <div class="info-popup-pct" id="infoPct">—</div>
+    <div class="info-popup-label" id="infoLabel">—</div>
+    <div class="info-popup-desc" id="infoDesc">—</div>
+    <div class="info-popup-reqs-label">What needs to have actually happened</div>
+    <div id="infoReqs"></div>
+    <button class="info-popup-close" onclick="document.getElementById('infoPopup').classList.remove('open')">close</button>
+  </div>
+</div>
+
+<!-- DAY DETAIL MODAL -->
+<div class="modal-overlay" id="dayModal" onclick="closeDayModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-date" id="modalDate">—</div>
+        <div class="modal-colour">
+          <div class="modal-orb" id="modalOrb"></div>
+          <span id="modalColourLabel">—</span>
+        </div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('dayModal').classList.remove('open')">✕</button>
+    </div>
+
+    <!-- modal nav tabs -->
+    <div class="modal-tabs">
+      <div class="modal-tab active" data-mpane="view" onclick="switchModalTab(this)">View</div>
+      <div class="modal-tab" data-mpane="edit" onclick="switchModalTab(this)">Edit day</div>
+    </div>
+
+    <!-- VIEW PANE -->
+    <div class="modal-pane active" id="mpane-view">
+      <div class="modal-section-label">Actions logged</div>
+      <div class="modal-actions" id="modalActions"></div>
+      <div id="modalNotesWrap"></div>
+    </div>
+
+    <!-- EDIT PANE -->
+    <div class="modal-pane" id="mpane-edit">
+      <div class="modal-section-label">What did she do?</div>
+      <div class="modal-action-grid" id="modalEditGrid"></div>
+
+      <div class="modal-section-label">Notes</div>
+      <div class="modal-note-tabs" id="modalNoteTabs"></div>
+      <div id="modalNoteAreas"></div>
+
+      <button class="modal-save-btn" onclick="saveEditedDay()">✦ save changes</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- BLUE STATE POPUP -->
+<div class="reset-modal-overlay" id="bluePopup">
+  <div class="reset-modal" id="bluePopupInner" style="border-top:3px solid #7aaee8;">
+    <div class="reset-modal-title" id="bluePopupTitle" style="color:#7aaee8;">Okay, so only low impact things today.</div>
+    <div class="reset-modal-body">That's okay — but what's going on? The things you need to pour into yourself are the things you're avoiding. Which High ROI action can you do in the next bit?</div>
+    <div style="margin-bottom:0.75rem;">
+      <div style="font-size:0.48rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);margin-bottom:0.4rem;">Why did I miss it today?</div>
+      <textarea id="blueWhyInput" placeholder="be honest with yourself..." style="width:100%;background:var(--surface2);border:1px solid #7aaee8;color:var(--text);font-family:'DM Mono',monospace;font-size:0.63rem;padding:0.6rem;resize:none;min-height:60px;outline:none;line-height:1.6;" oninput="autoSaveBlueEntry()"></textarea>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <div style="font-size:0.48rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);margin-bottom:0.4rem;">What am I committing to do in the next bit?</div>
+      <textarea id="bluePlanInput" placeholder="specific. what, when, how long..." style="width:100%;background:var(--surface2);border:1px solid #7aaee8;color:var(--text);font-family:'DM Mono',monospace;font-size:0.63rem;padding:0.6rem;resize:none;min-height:60px;outline:none;line-height:1.6;" oninput="autoSaveBlueEntry()"></textarea>
+    </div>
+    <button id="bluePopupBtn" onclick="submitBluePopup()" style="width:100%;background:rgba(122,174,232,0.1);border:1px solid #7aaee8;color:#7aaee8;font-family:'DM Mono',monospace;font-size:0.52rem;letter-spacing:0.12em;text-transform:uppercase;padding:0.65rem;cursor:pointer;transition:all 0.2s;">I've written my plan — let me go do it</button>
+    <div id="bluePopupError" style="font-size:0.55rem;color:var(--red);text-align:center;margin-top:0.5rem;display:none;">Fill in both fields before closing.</div>
+  </div>
+</div>
+
+<!-- COACH WIDGET -->
+<div class="coach-bubble" id="coachBubble">
+  <div class="coach-trigger" onclick="toggleCoach()">
+    <div class="coach-emoji">🤖</div>
+    <span class="coach-greeting" id="coachGreeting">hey…</span>
+  </div>
+  <div class="coach-panel" id="coachPanel">
+    <div class="coach-panel-header">
+      <div class="coach-panel-title">your coach</div>
+      <button class="coach-panel-close" onclick="toggleCoach()">✕</button>
+    </div>
+    <div class="coach-messages" id="coachMessages"></div>
+    <div class="coach-input-row">
+      <textarea class="coach-input" id="coachInput" placeholder="say something…" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendCoachMessage();}"></textarea>
+      <button class="coach-send" onclick="sendCoachMessage()">send</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESET MODAL -->
+<div class="reset-modal-overlay" id="resetModal">
+  <div class="reset-modal">
+
+    <!-- Step 1: Warning -->
+    <div class="reset-modal-step active" id="reset-step-1">
+      <div class="reset-modal-title">You're about to reset everything.</div>
+      <div class="reset-modal-body">This will permanently clear all of your data. There is no undo.</div>
+      <div class="reset-modal-list">
+        All 131 days of logged activity<br>
+        Every milestone you've checked off<br>
+        All notes across every tab<br>
+        Your dopamine menu<br>
+        Your reward & accountability pacts<br>
+        Your weekly foundations progress<br>
+        Your growth score and chart history
+      </div>
+      <div class="reset-modal-btns">
+        <button class="reset-cancel-btn" onclick="closeResetModal()">cancel</button>
+        <button class="reset-confirm-btn" onclick="showResetStep2()">yes, reset everything →</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Final confirmation -->
+    <div class="reset-modal-step" id="reset-step-2">
+      <div class="reset-modal-title">Last chance.</div>
+      <div class="reset-modal-body">Everything will be wiped and you'll start fresh from today. The app will reload to a clean slate.<br><br>Are you absolutely sure?</div>
+      <div class="reset-modal-btns">
+        <button class="reset-cancel-btn" onclick="closeResetModal()">cancel</button>
+      </div>
+      <button class="reset-final-btn" onclick="confirmReset()">confirm reset — wipe everything</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- RESTART DAY MODAL -->
+<div class="reset-modal-overlay" id="restartDayModal">
+  <div class="reset-modal">
+
+    <!-- Step 1 -->
+    <div class="reset-modal-step active" id="restart-step-1">
+      <div class="reset-modal-title">Restart today?</div>
+      <div class="reset-modal-body">This will clear everything you've logged today. Your notes, milestones, and all other days stay exactly as they are.</div>
+      <div class="reset-modal-list">
+        Today's logged actions<br>
+        Today's colour and score<br>
+        Today's entry in the dot grid
+      </div>
+      <div class="reset-modal-btns">
+        <button class="reset-cancel-btn" onclick="closeRestartDayModal()">cancel</button>
+        <button class="reset-confirm-btn" onclick="showRestartStep2()">yes, clear today →</button>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="reset-modal-step" id="restart-step-2">
+      <div class="reset-modal-title">Fresh start.</div>
+      <div class="reset-modal-body">Today will be wiped clean. Everything else stays safe. Ready?</div>
+      <div class="reset-modal-btns">
+        <button class="reset-cancel-btn" onclick="closeRestartDayModal()">cancel</button>
+      </div>
+      <button class="reset-final-btn" onclick="confirmRestartDay()">confirm — clear today</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <span>saves automatically · your browser · private</span>
+  <div style="display:flex;gap:0.65rem;">
+    <button class="reset-btn" onclick="openRestartDayModal()">restart day</button>
+    <button class="reset-btn" onclick="openResetModal()" style="border-color:var(--red);color:var(--red);">reset everything</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+// LOCKED ROI SYSTEM
+// High: workout · work · reach out/plans · journal/self-reflection
+// Medium: magazine/creative · skincare · dressed · eat well
+// Low: culture consume · Portuguese/dance/tennis/singing · home décor
+// Green:  2+ High
+// Yellow: 1 High  OR  3+ Medium
+// Orange: only Med/Low, less than 3  OR  only 3 Low ROI
+// Red:    nothing  OR  just 1 Low ROI
+// ══════════════════════════════
+
+const ACTIONS = [
+  { id:'a-workout', icon:'🏋️', name:'Worked out / moved intentionally',         why:'Priority #1. Direct line to the body you want.', roi:'h' },
+  { id:'a-work',    icon:'💼', name:'Showed up to work or studied for school',   why:'Security and trajectory. Funds the whole life.', roi:'h' },
+  { id:'a-reach',   icon:'💬', name:'Reached out or made plans with someone',    why:'The circle only grows if you grow it.', roi:'h' },
+  { id:'a-journal', icon:'🖊️', name:'Journalled or did genuine self-reflection', why:'Load-bearing. Protects everything else.', roi:'h' },
+  { id:'a-sleep',   icon:'🌙', name:'Slept 7+ hours & was asleep by midnight',     why:'Regulates everything — mood, skin, hunger, energy.', roi:'h' },
+  { id:'a-mag',     icon:'📰', name:'Worked on the magazine or creative output', why:'Makes your identity real and external.', roi:'m' },
+  { id:'a-skin',    icon:'✨', name:'Skincare & hygiene routine done',            why:'Signal to yourself: I take care of her.', roi:'m' },
+  { id:'a-dressed', icon:'👗', name:'Got dressed intentionally',                  why:'Enclothed cognition — shifts how you carry yourself.', roi:'m' },
+  { id:'a-eat',     icon:'🌿', name:'Ate something genuinely nourishing',         why:'Fuel. Energy. Clarity.', roi:'m' },
+  { id:'a-culture', icon:'🎵', name:'Consumed culture intentionally (music, show, wine, food)', why:'Enriching. Feeds the vibe.', roi:'l' },
+  { id:'a-explore', icon:'🌍', name:'Practised Portuguese / dance / tennis / singing',          why:'Texture. Keeps life interesting.', roi:'l' },
+  { id:'a-home',    icon:'🏠', name:'Did something to improve my space',                        why:'Environment shapes mood.', roi:'l' },
+];
+
+const MIN_ITEMS = [
+  { id:'m1', text:'Sleep by midnight — 7+ hours',                        roi:'h', why:'Everything runs on this. Non-negotiable.' },
+  { id:'m2', text:'Move your body — anything, 15 min',                   roi:'h', why:'A walk counts. Stretching counts. Just move.' },
+  { id:'m3', text:'Eat one real meal',                                    roi:'h', why:'You\'re nourishing her, not punishing her.' },
+  { id:'m4', text:'Send one text',                                        roi:'h', why:'The circle doesn\'t grow itself. One message.' },
+  { id:'m5', text:'EFT tapping OR write 3 sentences',                    roi:'h', why:'Tap it out or write it out — either works. Just process.' },
+  { id:'m6', text:'One thing from your dopamine menu',                   roi:'m', why:'On a shit day, you deserve something good.' },
+];
+
+const TIMELINE = [
+  {
+    num: '01',
+    dates: 'Feb 19 → Mar 19, 2026',
+    identity: 'Foundation — she\'s proving to herself she can show up',
+    focus: 'Right now the only goal is consistency, not results. You won\'t see the body change yet. The social circle won\'t feel fixed yet. That\'s fine — that\'s not what this month is for. This month is about becoming someone who does the thing even when she doesn\'t feel like it. Four weeks of that and something shifts internally. The self-doubt gets a little quieter because you have actual evidence now.',
+    normal: 'Feeling like nothing is working. That\'s the phase. It\'s supposed to feel like this. Keep going.',
+    win: '<strong>Winning looks like:</strong> You\'ve worked out at least 8 times. You\'ve reached out to someone every week. You\'ve journalled more than you haven\'t. You know your numbers. The magazine has a concept.',
+    checks: [
+      { id:'tl1', text:'Workout routine locked in — 3× a week, no negotiating' },
+      { id:'tl2', text:'Sleep by midnight, 7+ hours — schedule set and mostly protected' },
+      { id:'tl3', text:'Reached out to someone every week — at least one real conversation' },
+      { id:'tl4', text:'Know your income, expenses, and what\'s left' },
+      { id:'tl5', text:'Magazine concept written in one paragraph' },
+      { id:'tl6', text:'Skincare routine consistent for 3+ weeks' },
+    ]
+  },
+  {
+    num: '02',
+    dates: 'Mar 19 → May 19, 2026',
+    identity: 'Momentum — the work is showing and the circle is growing',
+    focus: 'This is the longest stretch and the most important one. Eight weeks because real change — a body you can actually see, friendships that feel genuinely real, a job situation that\'s moving — takes longer than a month. By the end of this chapter you should feel different, not just be doing different things. The people around you will notice before you do. Don\'t rush it. Stay in it.',
+    normal: 'Motivation dipping mid-stretch. The novelty is gone and results aren\'t dramatic yet. This is exactly where most people quit — which means this is where you separate from most people.',
+    win: '<strong>Winning looks like:</strong> You can see and feel a difference in your body. You have 2+ people you genuinely hang out with. You\'ve applied to jobs or made a degree move. The magazine has one real piece of content.',
+    checks: [
+      { id:'tl7',  text:'Strength training added — 2× a week minimum' },
+      { id:'tl8',  text:'Had at least 2 genuine 1:1 hangs with people you want closer' },
+      { id:'tl9',  text:'Applied to 3+ jobs OR took a concrete degree step' },
+      { id:'tl10', text:'Savings transfer automated — even $25/payday' },
+      { id:'tl11', text:'Magazine has one real piece of content written or commissioned' },
+      { id:'tl12', text:'Said yes to one new social context (class, event, club)' },
+    ]
+  },
+  {
+    num: '03',
+    dates: 'May 19 → Jun 30, 2026',
+    identity: 'Living It — stop building, start being',
+    focus: 'You\'re not constructing anymore — you\'re inhabiting. This chapter isn\'t about adding new things, it\'s about enjoying what you built. Nights out with people you actually like. Wearing something and feeling it. Looking back at February and genuinely not recognising her. The work is done. Show up and receive it.',
+    normal: 'Feeling like you should be doing more, adding more, fixing more. You\'re not. You\'re living it. That\'s the whole point — let yourself be here.',
+    win: '<strong>Winning looks like:</strong> You have summer plans locked in with people you love. You wear something and feel genuinely hot. You can call at least 2 people on a bad day. You look back at February you and genuinely can\'t believe the distance.',
+    checks: [
+      { id:'tl13', text:'Have at least one summer plan locked in with friends' },
+      { id:'tl14', text:'Wear something and feel genuinely good in your body' },
+      { id:'tl15', text:'Have 2+ people you could call on a bad day' },
+      { id:'tl16', text:'Read your day-one journal entry — notice who you\'ve become' },
+      { id:'tl17', text:'Do one thing purely for the story — something you\'ll tell people about' },
+      { id:'tl18', text:'Say 3 things you like about yourself. Out loud. No qualifiers.' },
+    ]
+  }
+];
+
+const TL_IDS = TIMELINE.flatMap(m => m.checks.map(c => c.id));
+
+function renderTimeline() {
+  const wrap = document.getElementById('timelineWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  TIMELINE.forEach(month => {
+    const done = month.checks.filter(c => S[c.id]).length;
+    const pct  = Math.round(done / month.checks.length * 100);
+    const div  = document.createElement('div');
+    div.className = 'tl-month';
+    div.innerHTML = `
+      <div class="tl-progress"><div class="tl-progress-fill" style="width:${pct}%"></div></div>
+      <div class="tl-header">
+        <div class="tl-num">${month.num}</div>
+        <div class="tl-info">
+          <div class="tl-dates">${month.dates}</div>
+          <div class="tl-identity">${month.identity}</div>
+          <div class="tl-focus">${month.focus}</div>
+          <div style="margin-top:0.75rem;padding:0.55rem 0.75rem;background:rgba(240,168,122,0.07);border-left:2px solid var(--orange);font-size:0.58rem;color:var(--soft);line-height:1.6;">
+            <span style="font-size:0.46rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--orange);display:block;margin-bottom:0.2rem;">What's normal this month</span>
+            ${month.normal}
+          </div>
+        </div>
+      </div>
+      <div class="tl-win">${month.win}</div>
+      <div class="tl-checks">
+        ${month.checks.map(c => `
+          <div class="tl-check ${S[c.id] ? 'checked' : ''}" data-id="${c.id}" onclick="toggleTl(this)">
+            <div class="tl-cb"></div>
+            <div class="tl-text">${c.text}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    wrap.appendChild(div);
+  });
+}
+
+function toggleTl(el) {
+  const id = el.dataset.id;
+  S[id] = !S[id];
+  el.classList.toggle('checked', S[id]);
+  if (S[id]) showToast('✦ milestone done');
+  save();
+  updateMsStats();
+  renderTimeline();
+}
+
+const MS_IDS = [
+  'h1','h2','h3','h4','h5','h6','h7','h8','h9',
+  'w1','w2','w3','w4','w5','w6','w7','w8',
+  'r1','r2','r3','r4','r5','r6','r7','r8','r9','r10','r11','r12','r13','r14',
+  'c1','c2','c3','c4','c5','c6','c7',
+  'e1','e2','e3','e4','e5','e6','e7','e8','e9','e10','e11','e12',
+  'cs1','cs2','cs3','cs4','cs5','cs6','cs7','cs8','cs9','cs10','cs11','cs12','cs13','cs14',
+  ...TL_IDS,
+];
+const TOTAL = MS_IDS.length;
+const START = new Date('2026-02-19');
+const TODAY = new Date().toDateString();
+
+// ── STATE ──
+let S = {}, N = {}, MIN = {}, DAY = {}, TA = {};
+
+async function load() {
+  try {
+    const getVal = async (key) => { try { const r = await window.storage.get(key); return r ? r.value : null; } catch(e) { return null; } };
+    const [sVal, nVal, minVal, dayVal, tdVal, taVal] = await Promise.all([
+      getVal('ph4-s'), getVal('ph4-n'), getVal('ph4-min'),
+      getVal('ph4-day'), getVal('ph4-td'), getVal('ph4-ta')
+    ]);
+    S   = sVal   ? JSON.parse(sVal)   : {};
+    N   = nVal   ? JSON.parse(nVal)   : {};
+    MIN = minVal ? JSON.parse(minVal) : {};
+    DAY = dayVal ? JSON.parse(dayVal) : {};
+    if (tdVal === TODAY) TA = taVal ? JSON.parse(taVal) : {};
+  } catch(e) {}
+}
+
+async function save() {
+  try {
+    await Promise.all([
+      window.storage.set('ph4-s',   JSON.stringify(S)),
+      window.storage.set('ph4-n',   JSON.stringify(N)),
+      window.storage.set('ph4-min', JSON.stringify(MIN)),
+      window.storage.set('ph4-day', JSON.stringify(DAY)),
+      window.storage.set('ph4-td',  TODAY),
+      window.storage.set('ph4-ta',  JSON.stringify(TA))
+    ]);
+  } catch(e) {}
+}
+
+// ── THEME ──
+async function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  document.getElementById('themeLabel').textContent = next === 'dark' ? 'DAY MODE' : 'NIGHT MODE';
+  try { await window.storage.set('ph4-theme', next); } catch(e) {}
+}
+async function loadTheme() {
+  try {
+    const r = await window.storage.get('ph4-theme');
+    const t = (r ? r.value : null) || 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('themeLabel').textContent = t === 'dark' ? 'DAY MODE' : 'NIGHT MODE';
+  } catch(e) {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.getElementById('themeLabel').textContent = 'DAY MODE';
+  }
+}
+
+// ── COUNTDOWN ──
+function updateDays() {
+  const summer = new Date('2026-06-30');
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const diff = Math.ceil((summer - now) / 86400000);
+  document.getElementById('daysLeft').textContent = diff > 0 ? diff : '🌞';
+}
+
+// ── ROI COLOUR LOGIC ──
+function isBlueState(actions) {
+  const done = Object.keys(actions).filter(k => actions[k]);
+  const h = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'h').length;
+  const m = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'm').length;
+  const l = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'l').length;
+  if (h > 0) return false;
+  if (m >= 4 || (m >= 3 && l >= 1)) return false;
+  return (m >= 2 && l >= 1) || (m >= 1 && l >= 2);
+}
+
+function isDeepBlue(actions) {
+  const done = Object.keys(actions).filter(k => actions[k]);
+  const h = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'h').length;
+  const m = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'm').length;
+  const l = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'l').length;
+  if (h > 0) return false;
+  if (m >= 3 && l >= 1) return false;
+  return m >= 2 && l >= 2;
+}
+
+function scoreColour(actions) {
+  const done = Object.keys(actions).filter(k => actions[k]);
+  const h = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'h').length;
+  const workout = !!actions['a-workout'];
+  if (done.length === 0)              return null;
+  if (isBlueState(actions))           return 'blue';
+  if (h >= 3 && workout)              return 'green';
+  if (h >= 2 && done.length >= 3 && workout) return 'green';
+  if (h >= 1 && done.length >= 2)    return 'yellow';
+  if (done.length >= 1)               return 'orange';
+  return 'red';
+}
+
+const MSGS = {
+  green:  '🟢 Green day — she showed up where it counts. This is exactly how summer happens.',
+  yellow: '🟡 Yellow day — decent. One more High ROI action flips this green.',
+  orange: '🟠 Orange day — you showed up a little. Tomorrow, go for something higher.',
+  red:    '🔴 Red day — it happened. Note it, don\'t spiral. Make tomorrow different.',
+};
+const COLS = { green:'var(--g)', yellow:'var(--y)', orange:'var(--o)', red:'var(--r)', blue:'#7aaee8' };
+
+// ── TODAY STATUS ──
+function updateToday() {
+  const colour = scoreColour(TA);
+  const orb = document.getElementById('todayOrb');
+  const msg = document.getElementById('todayMsg');
+  const box = document.getElementById('todayBox');
+
+  const done = Object.keys(TA).filter(k => TA[k]);
+  const h = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'h').length;
+  const m = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'm').length;
+  const l = done.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'l').length;
+
+  const ch = document.getElementById('chip-h');
+  const cm = document.getElementById('chip-m');
+  const cl = document.getElementById('chip-l');
+  ch.textContent = h + ' High ROI';
+  cm.textContent = m + ' Medium';
+  cl.textContent = l + ' Low ROI';
+  ch.className = 'score-chip' + (h > 0 ? ' lit-g' : '');
+  cm.className = 'score-chip' + (m > 0 ? ' lit-y' : '');
+  cl.className = 'score-chip' + (l > 0 ? ' lit-o' : '');
+
+  if (isDeepBlue(TA)) {
+    document.body.classList.remove('blue-soft');
+    document.body.classList.add('blue-alarm');
+  } else if (isBlueState(TA)) {
+    document.body.classList.remove('blue-alarm');
+    document.body.classList.add('blue-soft');
+  } else {
+    document.body.classList.remove('blue-alarm', 'blue-soft');
+  }
+
+  if (!colour) {
+    orb.style.background = 'var(--border)';
+    orb.style.boxShadow  = 'none';
+    msg.textContent = 'Nothing logged yet — tap what you\'ve done today.';
+    box.style.borderColor = 'var(--border)';
+    const savedBlue = DAY[TODAY]?.blueEntry;
+    delete DAY[TODAY];
+    if (savedBlue) DAY[TODAY] = { blueEntry: savedBlue };
+    save();
+    renderDots('dotGrid', false);
+    updateEngineStats();
+    updateMsStats();
+  } else {
+    const dc = colour === 'blue' ? '#7aaee8' : COLS[colour];
+    orb.style.background = dc;
+    orb.style.boxShadow  = `0 0 14px ${dc}`;
+    msg.textContent = MSGS[colour];
+    box.style.borderColor = dc;
+    DAY[TODAY] = {
+      ...(DAY[TODAY] || {}),
+      colour, h, m, l,
+      actions: Object.keys(TA).filter(k => TA[k]),
+      notes: { ...(DAY[TODAY]?.notes || {}), daily: (N['daily'] || '') }
+    };
+    save();
+    renderDots('dotGrid', false);
+    updateEngineStats();
+    updateMsStats();
+  }
+  document.getElementById('statGreen').textContent =
+    Object.values(DAY).filter(d => d.colour === 'green').length;
+  updateMsStats();
+}
+// ── ACTION GRID ──
+function renderActionGrid() {
+  const grid = document.getElementById('actionGrid');
+  grid.innerHTML = '';
+  // sort: high first, then medium, then low
+  const sorted = [...ACTIONS].sort((a,b) => {
+    const order = { h:0, m:1, l:2 };
+    return order[a.roi] - order[b.roi];
+  });
+  sorted.forEach(a => {
+    const done = !!TA[a.id];
+    const div = document.createElement('div');
+    div.className = `ac r${a.roi}${done ? ' done' : ''}`;
+    div.innerHTML = `
+      <div class="ac-top">
+        <div class="ac-icon">${a.icon}</div>
+        <div class="ac-tag">${a.roi==='h'?'High ROI':a.roi==='m'?'Medium':'Low ROI'}</div>
+      </div>
+      <div class="ac-name">${a.name}</div>
+      <div class="ac-why">${a.why}</div>
+    `;
+    div.onclick = () => {
+      TA[a.id] = !TA[a.id];
+      div.classList.toggle('done', TA[a.id]);
+      updateToday();
+      showToast(TA[a.id] ? '✦ logged' : '✦ removed');
+    };
+    grid.appendChild(div);
+  });
+}
+
+// ── DOT GRIDS ──
+const CYCLE = ['green','yellow','orange','red',null];
+
+function renderDots(containerId, clickable) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const d = new Date(START);
+    d.setDate(d.getDate() + i);
+    const ds = d.toDateString();
+    const isPast = d <= new Date();
+    const isToday = ds === TODAY;
+    const log = DAY[ds];
+
+    const dot = document.createElement('div');
+    dot.className = 'dd' + (isToday ? ' is-today' : '');
+    if (log) dot.dataset.s = log.colour;
+    else if (isPast && !isToday) dot.dataset.s = 'red'; // past day, nothing logged
+    else if (!isPast) dot.style.opacity = '0.25';       // future day
+
+    const lbl = d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+    const detail = log ? ` · ${log.colour} (${log.h||0}H ${log.m||0}M ${log.l||0}L)` : isToday ? ' · today' : '';
+    dot.innerHTML = `<div class="tip">${lbl}${detail}</div>`;
+
+    if (clickable && isPast && !isToday) {
+      // engine tab: colour-cycle past days
+      dot.style.cursor = 'pointer';
+      dot.addEventListener('click', () => {
+        const cur = DAY[ds]?.colour || null;
+        const idx = CYCLE.indexOf(cur);
+        const next = CYCLE[(idx+1) % CYCLE.length];
+        if (next === null) { delete DAY[ds]; delete dot.dataset.s; }
+        else { DAY[ds] = { ...(DAY[ds]||{}), colour:next, h:0, m:0, l:0 }; dot.dataset.s = next; }
+        save();
+        updateEngineStats();
+        document.getElementById('statGreen').textContent =
+          Object.values(DAY).filter(d => d.colour === 'green').length;
+        showToast(next ? `day marked ${next}` : 'day cleared');
+      });
+    } else if (!clickable && isPast) {
+      // daily tab: ALL past dots open the detail modal (even empty days)
+      dot.style.cursor = 'pointer';
+      dot.addEventListener('click', () => openDayModal(ds, d));
+    }
+    c.appendChild(dot);
+  }
+}
+
+// ── DAY DETAIL MODAL ──
+const NOTE_TABS = [
+  { key:'daily',    label:'Today' },
+  { key:'health',   label:'Health' },
+  { key:'wealth',   label:'Wealth' },
+  { key:'social',   label:'People' },
+  { key:'create',   label:'Create' },
+  { key:'explore',  label:'Explore' },
+  { key:'engine',   label:'Engine' },
+  { key:'timeline', label:'Timeline' },
+  { key:'growth',   label:'Growth' },
+];
+
+let _editDs = null; // date string currently open in edit mode
+let _editActions = {}; // working copy of actions for edit
+let _editNotes = {};   // working copy of notes for edit
+let _activeNoteTab = 'daily';
+
+function switchModalTab(tabEl) {
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.modal-pane').forEach(p => p.classList.remove('active'));
+  tabEl.classList.add('active');
+  document.getElementById('mpane-' + tabEl.dataset.mpane).classList.add('active');
+}
+
+function openDayModal(ds, dateObj) {
+  _editDs = ds;
+  const log = DAY[ds];
+
+  const label = dateObj.toLocaleDateString('en-CA', { weekday:'long', month:'long', day:'numeric' });
+  document.getElementById('modalDate').textContent = label;
+
+  // colour header
+  const orb = document.getElementById('modalOrb');
+  const colLabel = document.getElementById('modalColourLabel');
+  if (log?.colour) {
+    orb.style.background = COLS[log.colour];
+    colLabel.textContent = `${log.colour} day · ${log.h||0}H ${log.m||0}M ${log.l||0}L`;
+  } else {
+    const isPastDay = new Date(ds) < new Date() && ds !== TODAY;
+    orb.style.background = isPastDay ? 'var(--r)' : 'var(--border)';
+    colLabel.textContent = isPastDay ? 'red day - no actions logged. day completed' : 'not logged yet';
+  }
+
+  // ── VIEW PANE ──
+  // Actions
+  const actionsEl = document.getElementById('modalActions');
+  const actionsDone = log?.actions || [];
+  if (actionsDone.length === 0) {
+    actionsEl.innerHTML = '<div class="modal-empty">No actions recorded for this day.</div>';
+  } else {
+    actionsEl.innerHTML = actionsDone.map(id => {
+      const a = ACTIONS.find(x => x.id === id);
+      if (!a) return '';
+      const tagClass = a.roi === 'h' ? 'tag-h' : a.roi === 'm' ? 'tag-m' : 'tag-l';
+      const tagLabel = a.roi === 'h' ? 'High ROI' : a.roi === 'm' ? 'Medium' : 'Low ROI';
+      return `<div class="modal-action-item">
+        <span class="ac-icon">${a.icon}</span>
+        <span>${a.name}</span>
+        <span class="modal-action-tag ${tagClass}">${tagLabel}</span>
+      </div>`;
+    }).join('');
+  }
+
+  // Notes — show all tabs that have content
+  const notesWrap = document.getElementById('modalNotesWrap');
+  const savedNotes = log?.notes || {};
+  // fallback: if this is today and we have global N, use that
+  const notesToShow = NOTE_TABS.map(t => ({
+    label: t.label,
+    text: (savedNotes[t.key] || '').trim()
+  })).filter(n => n.text.length > 0);
+
+  if (notesToShow.length === 0) {
+    notesWrap.innerHTML = '<div class="modal-section-label" style="margin-top:1rem">Notes</div><div class="modal-empty">No notes written for this day.</div>';
+  } else {
+    notesWrap.innerHTML = '<div class="modal-section-label" style="margin-top:1rem">Notes</div>' +
+      notesToShow.map(n => `
+        <div style="margin-bottom:0.75rem">
+          <div style="font-size:0.48rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);margin-bottom:0.3rem">${n.label}</div>
+          <div class="modal-note">${n.text.replace(/\n/g,'<br>')}</div>
+        </div>
+      `).join('');
+  }
+
+  // ── EDIT PANE ──
+  // init working copies
+  _editActions = {};
+  (log?.actions || []).forEach(id => { _editActions[id] = true; });
+
+  _editNotes = {};
+  NOTE_TABS.forEach(t => {
+    _editNotes[t.key] = (log?.notes?.[t.key] ?? '');
+  });
+
+  // action grid
+  const grid = document.getElementById('modalEditGrid');
+  grid.innerHTML = '';
+  ACTIONS.forEach(a => {
+    const done = !!_editActions[a.id];
+    const tagClass = a.roi === 'h' ? 'mah' : a.roi === 'm' ? 'mam' : 'mal';
+    const tagLabel = a.roi === 'h' ? 'High' : a.roi === 'm' ? 'Med' : 'Low';
+    const div = document.createElement('div');
+    div.className = `mac ${tagClass}${done ? ' mac-done' : ''}`;
+    div.dataset.id = a.id;
+    div.innerHTML = `
+      <div class="mac-top">
+        <div class="mac-icon">${a.icon}</div>
+        <div class="mac-check"></div>
+      </div>
+      <div class="mac-name">${a.name}</div>
+      <div class="mac-tag ${a.roi==='h'?'tag-h':a.roi==='m'?'tag-m':'tag-l'}">${tagLabel}</div>
+    `;
+    div.onclick = () => {
+      _editActions[a.id] = !_editActions[a.id];
+      div.classList.toggle('mac-done', _editActions[a.id]);
+    };
+    grid.appendChild(div);
+  });
+
+  // note tab buttons + areas
+  const tabsEl = document.getElementById('modalNoteTabs');
+  const areasEl = document.getElementById('modalNoteAreas');
+  tabsEl.innerHTML = '';
+  areasEl.innerHTML = '';
+  _activeNoteTab = 'daily';
+
+  NOTE_TABS.forEach((t, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'mnt-btn' + (t.key === 'daily' ? ' active' : '');
+    btn.textContent = t.label;
+    btn.dataset.nkey = t.key;
+    btn.onclick = () => {
+      document.querySelectorAll('.mnt-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.modal-note-area').forEach(a => a.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('mna-' + t.key).classList.add('active');
+      _activeNoteTab = t.key;
+    };
+    tabsEl.appendChild(btn);
+
+    const area = document.createElement('div');
+    area.className = 'modal-note-area' + (t.key === 'daily' ? ' active' : '');
+    area.id = 'mna-' + t.key;
+    const placeholders = {
+      daily: 'how was she today?', health: 'body, movement, energy...',
+      wealth: 'work, money, degree...', social: 'people, connections, love...',
+      create: 'magazine, style, space...', explore: 'what are you learning?',
+      engine: "what made today what it was?", timeline: 'upcoming plans...', growth: "what's shifting in you?"
+    };
+    area.innerHTML = `<textarea placeholder="${placeholders[t.key] || ''}">${_editNotes[t.key] || ''}</textarea>`;
+    area.querySelector('textarea').addEventListener('input', e => {
+      _editNotes[t.key] = e.target.value;
+    });
+    areasEl.appendChild(area);
+  });
+
+  // reset to view tab when opening
+  document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.modal-pane').forEach(p => p.classList.remove('active'));
+  document.querySelector('.modal-tab[data-mpane="view"]').classList.add('active');
+  document.getElementById('mpane-view').classList.add('active');
+
+  document.getElementById('dayModal').classList.add('open');
+}
+
+function saveEditedDay() {
+  if (!_editDs) return;
+  const actionsDone = Object.keys(_editActions).filter(k => _editActions[k]);
+  const h = actionsDone.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'h').length;
+  const m = actionsDone.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'm').length;
+  const l = actionsDone.filter(id => ACTIONS.find(a => a.id === id)?.roi === 'l').length;
+  const colour = actionsDone.length > 0 ? scoreColour(_editActions) : 'red';
+
+  if (actionsDone.length > 0 || colour) {
+    DAY[_editDs] = {
+      ...(DAY[_editDs] || {}),
+      colour: colour || DAY[_editDs]?.colour,
+      h, m, l,
+      actions: actionsDone,
+      notes: { ..._editNotes }
+    };
+  } else {
+    // no actions, just save notes if any written
+    const hasNotes = Object.values(_editNotes).some(v => v.trim());
+    if (hasNotes) {
+      DAY[_editDs] = { ...(DAY[_editDs] || {}), notes: { ..._editNotes } };
+    }
+  }
+
+  save();
+  renderDots('dotGrid', false);
+  renderDots('engineGrid', true);
+  updateEngineStats();
+  updateMsStats();
+  renderGrowthStats();
+  renderRewardGrid();
+  document.getElementById('statGreen').textContent =
+    Object.values(DAY).filter(d => d.colour === 'green').length;
+
+  // update colour header in modal
+  const log = DAY[_editDs];
+  if (log?.colour) {
+    document.getElementById('modalOrb').style.background = COLS[log.colour];
+    document.getElementById('modalColourLabel').textContent = `${log.colour} day · ${log.h||0}H ${log.m||0}M ${log.l||0}L`;
+  }
+
+  showToast('✦ day saved');
+  // switch back to view pane to show updated data
+  const dateObj = new Date(_editDs);
+  openDayModal(_editDs, dateObj);
+}
+
+function closeDayModal(e) {
+  if (e.target === document.getElementById('dayModal')) {
+    document.getElementById('dayModal').classList.remove('open');
+  }
+}
+
+// ── ENGINE STATS ──
+function updateEngineStats() {
+  const counts = { green:0, yellow:0, orange:0, red:0 };
+  Object.values(DAY).forEach(d => { if (counts[d.colour] !== undefined) counts[d.colour]++; });
+  document.getElementById('eg-green').textContent  = counts.green;
+  document.getElementById('eg-yellow').textContent = counts.yellow;
+  document.getElementById('eg-orange').textContent = counts.orange;
+  document.getElementById('eg-red').textContent    = counts.red;
+}
+
+// ── MILESTONES ──
+function toggleM(el) {
+  const id = el.dataset.id;
+  S[id] = !S[id];
+  el.classList.toggle('checked', S[id]);
+  if (S[id]) showToast('✦ done');
+  save(); updateMsStats();
+}
+function restoreMs() {
+  MS_IDS.forEach(id => {
+    const el = document.querySelector(`[data-id="${id}"]`);
+    if (el && S[id]) el.classList.add('checked');
+  });
+}
+// ── NEXT-MILESTONE PROGRESS BAR ──
+// Maps each threshold's check() conditions to countable requirements
+function getNextMilestoneProgress() {
+  const stats = calcStats();
+  const ac = stats.actionCount || {};
+
+  // Find the next locked milestone
+  const nextPct = REWARD_THRESHOLDS.find(pct => !MILESTONE_DEFS[pct].check(stats));
+  if (!nextPct) {
+    return { pct: 100, fill: 100, label: '✦ all growth milestones unlocked', nextPct: null };
+  }
+
+  // Define requirements for each threshold as { label, actual, target }
+  const reqs = {
+    10: [
+      { label: 'days logged',  actual: stats.logged,           target: 10 },
+      { label: 'workouts',     actual: ac['a-workout'] || 0,   target: 5  },
+      { label: 'reach-outs',   actual: ac['a-reach']   || 0,   target: 3  },
+    ],
+    20: [
+      { label: 'days logged',  actual: stats.logged,           target: 20 },
+      { label: 'workouts',     actual: ac['a-workout'] || 0,   target: 12 },
+      { label: 'sleep nights', actual: ac['a-sleep']   || 0,   target: 10 },
+      { label: 'journals',     actual: ac['a-journal'] || 0,   target: 8  },
+    ],
+    30: [
+      { label: 'days logged',      actual: stats.logged,           target: 30 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 10 },
+      { label: 'reach-outs',       actual: ac['a-reach']   || 0,   target: 15 },
+      { label: 'work/study days',  actual: ac['a-work']    || 0,   target: 12 },
+      { label: 'skincare days',    actual: ac['a-skin']    || 0,   target: 18 },
+    ],
+    40: [
+      { label: 'days logged',      actual: stats.logged,           target: 45 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 15 },
+      { label: 'workouts',         actual: ac['a-workout'] || 0,   target: 20 },
+      { label: 'reach-outs',       actual: ac['a-reach']   || 0,   target: 20 },
+      { label: 'journals',         actual: ac['a-journal'] || 0,   target: 20 },
+      { label: 'work/study days',  actual: ac['a-work']    || 0,   target: 20 },
+    ],
+    50: [
+      { label: 'days logged',      actual: stats.logged,           target: 55 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 20 },
+      { label: 'reach-outs',       actual: ac['a-reach']   || 0,   target: 25 },
+    ],
+    60: [
+      { label: 'days logged',      actual: stats.logged,           target: 65 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 28 },
+      { label: 'workouts',         actual: ac['a-workout'] || 0,   target: 35 },
+      { label: 'reach-outs',       actual: ac['a-reach']   || 0,   target: 32 },
+    ],
+    70: [
+      { label: 'days logged',      actual: stats.logged,           target: 75 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 35 },
+      { label: 'reach-outs',       actual: ac['a-reach']   || 0,   target: 40 },
+      { label: 'skincare days',    actual: ac['a-skin']    || 0,   target: 45 },
+    ],
+    80: [
+      { label: 'days logged',      actual: stats.logged,           target: 90 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 45 },
+      { label: 'workouts',         actual: ac['a-workout'] || 0,   target: 55 },
+    ],
+    90: [
+      { label: 'days logged',      actual: stats.logged,           target: 105 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 55  },
+      { label: 'workouts',         actual: ac['a-workout'] || 0,   target: 65  },
+      { label: 'reach-outs',       actual: ac['a-reach']   || 0,   target: 55  },
+      { label: 'journals',         actual: ac['a-journal'] || 0,   target: 50  },
+    ],
+    100: [
+      { label: 'days logged',      actual: stats.logged,           target: 115 },
+      { label: 'green/yellow days',actual: stats.greenYellow,      target: 65  },
+      { label: 'workouts',         actual: ac['a-workout'] || 0,   target: 75  },
+      { label: 'reach-outs',       actual: ac['a-reach']   || 0,   target: 65  },
+      { label: 'journals',         actual: ac['a-journal'] || 0,   target: 60  },
+      { label: 'sleep nights',     actual: ac['a-sleep']   || 0,   target: 60  },
+    ],
+  };
+
+  const items = reqs[nextPct] || [];
+
+  // Calculate fill: sum of min(actual,target) across all reqs / sum of targets
+  let totalScore = 0, maxScore = 0;
+  items.forEach(r => {
+    maxScore    += r.target;
+    totalScore  += Math.min(r.actual, r.target);
+  });
+  const fill = maxScore > 0 ? Math.min(Math.round((totalScore / maxScore) * 100), 99) : 0;
+
+  // Build label: show remaining for unmet items only
+  const unmet = items
+    .filter(r => r.actual < r.target)
+    .map(r => `${r.target - r.actual} more ${r.label}`);
+  const label = unmet.length > 0 ? unmet.join(' · ') : 'almost there…';
+
+  return { nextPct, fill, label, items };
+}
+
+function updateMsStats() {
+  const done = MS_IDS.filter(id => S[id]).length;
+  document.getElementById('statDone').textContent = done;
+
+  const { nextPct, fill, label } = getNextMilestoneProgress();
+  const barTitle = nextPct ? `Next unlock → ${nextPct}%` : '✦ complete';
+
+  document.getElementById('barFill').style.width  = fill + '%';
+  document.getElementById('barLabel').textContent = label;
+
+  // update the bar's meta-label above it if it exists
+  const bt = document.getElementById('barTitle');
+  if (bt) bt.textContent = barTitle;
+  else {
+    // inject a small title just above the bar track on first call
+    const track = document.getElementById('barFill')?.parentElement;
+    if (track && !document.getElementById('barTitle')) {
+      const t = document.createElement('div');
+      t.id = 'barTitle';
+      t.className = 'meta-label';
+      t.style.marginBottom = '4px';
+      t.textContent = barTitle;
+      track.parentElement.insertBefore(t, track);
+    }
+  }
+}
+
+// ── MINIMUM HER ──
+function renderMin() {
+  const list = document.getElementById('minList');
+  list.innerHTML = '';
+  MIN_ITEMS.forEach(m => {
+    const done = !!MIN[m.id];
+    const div = document.createElement('div');
+    div.className = 'ms' + (done ? ' checked' : '');
+    div.innerHTML = `
+      <div class="cb"></div>
+      <div class="mc">
+        <div class="mt">${m.text}</div>
+        <div class="mn" style="color:${m.roi==='h'?'var(--g)':'var(--y)'}">${m.why}</div>
+      </div>
+    `;
+    div.onclick = () => {
+      MIN[m.id] = !MIN[m.id];
+      div.classList.toggle('checked', MIN[m.id]);
+      if (MIN[m.id]) showToast('✦ minimum locked in');
+      save();
+    };
+    list.appendChild(div);
+  });
+}
+
+// ── TABS ──
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ── NOTES ──
+function initNotes() {
+  ['daily','health','wealth','social','create','explore','consume','engine','timeline','growth','foundations'].forEach(k => {
+    const el = document.getElementById('note-' + k);
+    if (!el) return;
+    el.value = N[k] || '';
+    el.addEventListener('input', () => {
+      N[k] = el.value;
+      // always save note to today's DAY entry, even if no actions logged yet
+      if (!DAY[TODAY]) DAY[TODAY] = { colour: null, h:0, m:0, l:0, actions:[], notes:{} };
+      DAY[TODAY].notes = { ...(DAY[TODAY].notes || {}), [k]: el.value };
+      save();
+    });
+  });
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+// ── RESTART DAY ──
+function openRestartDayModal() {
+  showRestartStep1();
+  document.getElementById('restartDayModal').classList.add('open');
+}
+function closeRestartDayModal() {
+  document.getElementById('restartDayModal').classList.remove('open');
+  setTimeout(showRestartStep1, 300);
+}
+function showRestartStep1() {
+  document.getElementById('restart-step-1').classList.add('active');
+  document.getElementById('restart-step-2').classList.remove('active');
+}
+function showRestartStep2() {
+  document.getElementById('restart-step-1').classList.remove('active');
+  document.getElementById('restart-step-2').classList.add('active');
+}
+function confirmRestartDay() {
+  // Clear today's actions
+  TA = {};
+  // Remove today from DAY log
+  delete DAY[TODAY];
+  save();
+  // Re-render everything that depends on today
+  updateToday();
+  renderActionGrid();
+  renderDots('dotGrid', false);
+  renderDots('engineGrid', true);
+  updateEngineStats();
+  renderGrowthStats();
+  closeRestartDayModal();
+  showToast('✦ today cleared — fresh start');
+}
+document.getElementById('restartDayModal').addEventListener('click', function(e) {
+  if (e.target === this) closeRestartDayModal();
+});
+
+// ── RESET ──
+function openResetModal() {
+  showResetStep1();
+  document.getElementById('resetModal').classList.add('open');
+}
+function closeResetModal() {
+  document.getElementById('resetModal').classList.remove('open');
+  setTimeout(showResetStep1, 300);
+}
+function showResetStep1() {
+  document.getElementById('reset-step-1').classList.add('active');
+  document.getElementById('reset-step-2').classList.remove('active');
+}
+function showResetStep2() {
+  document.getElementById('reset-step-1').classList.remove('active');
+  document.getElementById('reset-step-2').classList.add('active');
+}
+async function confirmReset() {
+  try { for (const k of ['ph4-s','ph4-n','ph4-min','ph4-day','ph4-td','ph4-ta','ph4-rewards','ph4-dopamine','ph4-found','ph4-theme','ph4-aimemory','ph4-chathistory']) { await window.storage.delete(k); } } catch(e) {}
+  location.reload();
+}
+// close on overlay click
+document.getElementById('resetModal').addEventListener('click', function(e) {
+  if (e.target === this) closeResetModal();
+});
+
+// ── GROWTH SYSTEM ──
+// Score = whether you've genuinely hit the criteria for each threshold
+// Based on: logged days + green/yellow count + specific action counts + milestones
+
+const REWARD_THRESHOLDS = [10,20,30,40,50,60,70,80,90,100];
+const TOTAL_DAYS = 131;
+
+// Milestone definitions — what each threshold actually requires
+const MILESTONE_DEFS = {
+  10: {
+    label: 'She started.',
+    desc: 'Most people don\'t. You opened the app, showed up, the habit is forming.',
+    check: (stats) =>
+      stats.logged >= 10 &&
+      stats.actionCount['a-workout'] >= 5 &&
+      stats.actionCount['a-reach'] >= 3
+  },
+  20: {
+    label: 'The foundation is real.',
+    desc: 'A routine that\'s actually sticking — movement, sleep, showing up. It doesn\'t feel forced anymore.',
+    check: (stats) =>
+      stats.logged >= 20 &&
+      stats.actionCount['a-workout'] >= 12 &&
+      stats.actionCount['a-sleep'] >= 10 &&
+      stats.actionCount['a-journal'] >= 8
+  },
+  30: {
+    label: 'People are noticing, even if you aren\'t yet.',
+    desc: 'Skin is clearer. Showing up at work. Real conversations happening. The magazine has a concept.',
+    check: (stats) =>
+      stats.logged >= 30 &&
+      stats.greenYellow >= 10 &&
+      stats.actionCount['a-reach'] >= 15 &&
+      stats.actionCount['a-work'] >= 12 &&
+      stats.actionCount['a-skin'] >= 18 &&
+      S['c1'] // magazine concept written
+  },
+  40: {
+    label: 'She trusts herself a little more.',
+    desc: 'Done hard things and shown up anyway. The self-doubt is quieter. You\'ve started saying yes.',
+    check: (stats) =>
+      stats.logged >= 45 &&
+      stats.greenYellow >= 15 &&
+      stats.actionCount['a-workout'] >= 20 &&
+      stats.actionCount['a-reach'] >= 20 &&
+      stats.actionCount['a-journal'] >= 20 &&
+      stats.actionCount['a-work'] >= 20
+  },
+  50: {
+    label: 'Halfway and honestly surprised.',
+    desc: 'You look back at February and can already see the distance. Plans with people. Money not in crisis.',
+    check: (stats) =>
+      stats.logged >= 55 &&
+      stats.greenYellow >= 20 &&
+      (S['w4'] || S['w6']) && // job applied or degree step
+      S['w5'] && // savings set up
+      stats.actionCount['a-reach'] >= 25
+  },
+  60: {
+    label: 'The structure is holding.',
+    desc: 'Job situation moving. Savings exist. Social circle real, not theoretical. Building, not just maintaining.',
+    check: (stats) =>
+      stats.logged >= 65 &&
+      stats.greenYellow >= 28 &&
+      stats.actionCount['a-workout'] >= 35 &&
+      stats.actionCount['a-reach'] >= 32 &&
+      (S['w4'] || S['w7']) // job applied or have job
+  },
+  70: {
+    label: 'She\'s becoming her.',
+    desc: 'The vibe is there. Carrying yourself differently. Magazine is real. An Explore skill is actually happening.',
+    check: (stats) =>
+      stats.logged >= 75 &&
+      stats.greenYellow >= 35 &&
+      S['c3'] && // magazine has real content
+      stats.actionCount['a-skin'] >= 45 && // skincare genuinely consistent
+      stats.actionCount['a-reach'] >= 40 &&
+      (S['e2'] || S['e3']) // explore skill active
+  },
+  80: {
+    label: 'The life is mostly built.',
+    desc: 'People to call. Plans on the calendar. A body you\'re proud of. The summer you described is basically happening.',
+    check: (stats) =>
+      stats.logged >= 90 &&
+      stats.greenYellow >= 45 &&
+      S['r9'] && // 2+ people to call on bad day
+      S['r13'] && // trip or experience planned
+      stats.actionCount['a-workout'] >= 55
+  },
+  90: {
+    label: 'She\'s just living it now.',
+    desc: 'It doesn\'t feel like effort anymore. This is just who she is.',
+    check: (stats) =>
+      stats.logged >= 105 &&
+      stats.greenYellow >= 55 &&
+      stats.actionCount['a-workout'] >= 65 &&
+      stats.actionCount['a-reach'] >= 55 &&
+      stats.actionCount['a-journal'] >= 50 &&
+      S['h8'] && // wore something and felt good
+      S['r14'] // actually went on experience with friends
+  },
+  100: {
+    label: 'She arrived.',
+    desc: 'Community, experiences, security, a body she loves, a vibe that\'s unmistakably hers. Read the day-one entry.',
+    check: (stats) =>
+      stats.logged >= 115 &&
+      stats.greenYellow >= 65 &&
+      stats.actionCount['a-workout'] >= 75 &&
+      stats.actionCount['a-reach'] >= 65 &&
+      stats.actionCount['a-journal'] >= 60 &&
+      stats.actionCount['a-sleep'] >= 60 &&
+      S['h8'] && S['r9'] && S['r14'] && S['w5'] && S['c3']
+  }
+};
+
+function calcActionCounts() {
+  // Count how many times each action was logged across all days
+  const counts = {};
+  ACTIONS.forEach(a => { counts[a.id] = 0; });
+  Object.entries(DAY).forEach(([ds, d]) => {
+    if (ds === TODAY) return; // skip today — TA covers it below, avoids double-count
+    (d.actions || []).forEach(id => {
+      if (counts[id] !== undefined) counts[id]++;
+    });
+  });
+  // count today's live actions from TA
+  Object.keys(TA).filter(k => TA[k]).forEach(id => {
+    if (counts[id] !== undefined) counts[id]++;
+  });
+  return counts;
+}
+
+function calcStats() {
+  // Past days with actions logged
+  const pastLogged = Object.entries(DAY).filter(([ds, d]) => ds !== TODAY && d.actions && d.actions.length > 0).length;
+  // Today counts only if something is currently ticked
+  const todayLogged = Object.keys(TA).filter(k => TA[k]).length > 0 ? 1 : 0;
+  const logged = pastLogged + todayLogged;
+  const greenYellow = Object.values(DAY).filter(d => d.colour === 'green' || d.colour === 'yellow').length;
+  const green = Object.values(DAY).filter(d => d.colour === 'green').length;
+  const actionCount = calcActionCounts();
+  const streak = calcStreak();
+  return { logged, greenYellow, green, actionCount, streak };
+}
+
+function calcGrowthScore() {
+  const stats = calcStats();
+  // Score = how many thresholds are genuinely unlocked
+  const unlocked = REWARD_THRESHOLDS.filter(pct => MILESTONE_DEFS[pct].check(stats)).length;
+  return unlocked * 10;
+}
+
+// Progress toward next locked milestone (0-100) for the progress bar
+function calcProgressToThreshold(pct, stats) {
+  const def = MILESTONE_DEFS[pct];
+  if (def.check(stats)) return 100;
+
+  // Estimate based on logged days as primary proxy
+  const thresholdDays = {10:10,20:20,30:30,40:45,50:55,60:65,70:75,80:90,90:105,100:115};
+  const needed = thresholdDays[pct] || pct;
+  return Math.min(Math.round((stats.logged / needed) * 100), 99);
+}
+
+function calcStreak() {
+  let streak = 0;
+  const now = new Date(); now.setHours(0,0,0,0);
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    const ds = d.toDateString();
+    const log = DAY[ds];
+    if (!log || log.colour === 'red' || !log.colour) break;
+    streak++;
+  }
+  return streak;
+}
+
+function getDayScoreArray() {
+  const result = [];
+  const DAY_SCORES = { green:100, yellow:70, orange:35, red:5 };
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const d = new Date(START); d.setDate(d.getDate() + i);
+    if (d > new Date()) break;
+    const ds = d.toDateString();
+    const log = DAY[ds];
+    result.push({
+      date: d,
+      score: log ? (DAY_SCORES[log.colour] || 0) : null,
+      colour: log?.colour || null,
+      label: d.toLocaleDateString('en-CA', { month:'short', day:'numeric' })
+    });
+  }
+  return result;
+}
+
+// ── REWARD STORAGE ──
+let REWARDS = {}; // { '10': { reward:'...', person:'...', claimed:false }, ... }
+
+async function loadRewards() {
+  try { const r = await window.storage.get('ph4-rewards'); REWARDS = r ? JSON.parse(r.value) : {}; } catch(e) { REWARDS = {}; }
+}
+async function saveRewards() {
+  try { await window.storage.set('ph4-rewards', JSON.stringify(REWARDS)); } catch(e) {}
+}
+
+function renderRewardGrid() {
+  const stats = calcStats();
+  const grid = document.getElementById('rewardGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+
+  REWARD_THRESHOLDS.forEach(pct => {
+    const def = MILESTONE_DEFS[pct];
+    const unlocked = def.check(stats);
+    const r = REWARDS[pct] || { reward:'', person:'', claimed:false };
+    const claimed = r.claimed;
+
+    const progressToNext = calcProgressToThreshold(pct, stats);
+    const statusClass = claimed ? 'claimed' : unlocked ? 'unlocked' : '';
+    const pctClass = claimed ? 'green-pct' : unlocked ? 'gold-pct' : 'dim-pct';
+    const badgeClass = claimed ? 'badge-claimed' : unlocked ? 'badge-unlocked' : 'badge-locked';
+    const badgeText = claimed ? '✦ claimed' : unlocked ? 'unlocked!' : 'locked';
+
+    const card = document.createElement('div');
+    card.className = `reward-card ${statusClass}`;
+    card.innerHTML = `
+      <div class="reward-card-top">
+        <div class="reward-pct ${pctClass}">${pct}%</div>
+        <div class="reward-meta">
+          <div class="reward-threshold" style="margin-bottom:0.3rem;font-family:'Cormorant Garamond',serif;font-size:1rem;font-style:italic;color:${claimed?'var(--g)':unlocked?'var(--gold)':'var(--soft)'}">
+            ${def.label}
+            <span class="ms-info-btn" onclick="event.stopPropagation();openInfoPopup(${pct})">i</span>
+          </div>
+          <div style="font-size:0.58rem;color:var(--dim);line-height:1.5;margin-bottom:0.3rem">${def.desc}</div>
+          <div class="reward-name ${r.reward ? 'filled' : ''}">${r.reward || 'set your reward…'}</div>
+          ${r.person ? `<div style="font-size:0.55rem;color:var(--dim);margin-top:0.15rem">👤 ${r.person} owes this</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.4rem;align-items:flex-end;flex-shrink:0">
+          <div class="reward-status-badge ${badgeClass}">${badgeText}</div>
+          ${unlocked && !claimed ? `<button class="claim-btn" onclick="claimReward(${pct}, this)">claim →</button>` : ''}
+          ${claimed ? `<button class="claim-btn claimed-btn" disabled>✓ done</button>` : ''}
+        </div>
+      </div>
+      <div class="reward-progress">
+        <div class="reward-progress-fill" style="width:${progressToNext}%;background:${claimed?'var(--g)':unlocked?'var(--gold)':'var(--lavender)'}"></div>
+      </div>
+      <div class="reward-edit">
+        <div class="reward-edit-row">
+          <div class="reward-edit-label">Reward</div>
+          <input type="text" placeholder="what do you want when you hit this?" value="${r.reward || ''}"
+            oninput="updateReward(${pct},'reward',this.value)" ${claimed?'disabled':''}>
+        </div>
+        <div class="reward-edit-row">
+          <div class="reward-edit-label">Who owes it</div>
+          <input type="text" placeholder="name the person who holds you to this" value="${r.person || ''}"
+            oninput="updateReward(${pct},'person',this.value)" ${claimed?'disabled':''}>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateReward(pct, field, val) {
+  if (!REWARDS[pct]) REWARDS[pct] = { reward:'', person:'', claimed:false };
+  REWARDS[pct][field] = val;
+  saveRewards();
+  // re-render reward name inline without full redraw
+  renderGrowthStats();
+}
+
+function claimReward(pct, btn) {
+  if (!REWARDS[pct]) REWARDS[pct] = { reward:'', person:'', claimed:false };
+  REWARDS[pct].claimed = true;
+  saveRewards();
+  showToast(`✦ ${pct}% claimed — make them follow through`);
+  renderRewardGrid();
+  renderGrowthStats();
+}
+
+// ── GROWTH CHART ──
+let _chartAnimFrame = null;
+
+function renderGrowthChart() {
+  const canvas = document.getElementById('growthChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  // hi-dpi
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const W = rect.width - 40;
+  const H = 220;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.scale(dpr, dpr);
+
+  const lavender = '#b8a9f0';
+  const gold = '#f0c97a';
+  const green = '#7dd9a8';
+  const dimCol = '#2a2535';
+  const softCol = '#6b6278';
+
+  const PAD = { top:16, right:60, bottom:32, left:36 };
+  const gW = W - PAD.left - PAD.right;
+  const gH = H - PAD.top - PAD.bottom;
+
+  // Build cumulative growth score for each day from START to today
+  const points = [];
+  const now = new Date(); now.setHours(23,59,59,0);
+  for (let i = 0; i < TOTAL_DAYS; i++) {
+    const d = new Date(START); d.setDate(d.getDate() + i);
+    if (d > now) break;
+    // Recalculate stats as of this day
+    const ds = d.toDateString();
+    // We can only use actual logged data — calc score based on all days up to and including d
+    const daysSoFar = {};
+    for (let j = 0; j <= i; j++) {
+      const dd = new Date(START); dd.setDate(dd.getDate() + j);
+      const dds = dd.toDateString();
+      if (DAY[dds]) daysSoFar[dds] = DAY[dds];
+    }
+    // Count actions up to this day
+    const actionsSoFar = {};
+    ACTIONS.forEach(a => { actionsSoFar[a.id] = 0; });
+    Object.values(daysSoFar).forEach(day => {
+      (day.actions || []).forEach(id => { if (actionsSoFar[id] !== undefined) actionsSoFar[id]++; });
+    });
+    const logged = Object.keys(daysSoFar).length;
+    const greenYellow = Object.values(daysSoFar).filter(d => d.colour === 'green' || d.colour === 'yellow').length;
+    const statsAtDay = { logged, greenYellow, green: Object.values(daysSoFar).filter(d => d.colour==='green').length, actionCount: actionsSoFar, streak: 0 };
+    const score = REWARD_THRESHOLDS.filter(pct => MILESTONE_DEFS[pct].check(statsAtDay)).length * 10;
+    points.push({ day: i, date: d, score, label: d.toLocaleDateString('en-CA', { month:'short', day:'numeric' }) });
+  }
+
+  // Empty state
+  if (points.length === 0) {
+    ctx.fillStyle = softCol;
+    ctx.font = '11px DM Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('No days logged yet — start today', W/2, H/2);
+    return;
+  }
+
+  const total = TOTAL_DAYS - 1;
+
+  // Grid lines at each 10% threshold
+  REWARD_THRESHOLDS.forEach(pct => {
+    const y = PAD.top + gH - (pct/100)*gH;
+    const stats = calcStats();
+    const unlocked = MILESTONE_DEFS[pct].check(stats);
+    ctx.strokeStyle = unlocked ? 'rgba(240,201,122,0.25)' : 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left + gW, y); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // label on right
+    ctx.fillStyle = unlocked ? gold : softCol;
+    ctx.font = `9px DM Mono, monospace`;
+    ctx.textAlign = 'left';
+    ctx.fillText(pct + '%', PAD.left + gW + 6, y + 3);
+
+    // milestone label for unlocked ones
+    if (unlocked) {
+      ctx.fillStyle = 'rgba(240,201,122,0.5)';
+      ctx.font = '7px DM Mono, monospace';
+    }
+  });
+
+  // Y-axis labels
+  ctx.fillStyle = softCol; ctx.font = '9px DM Mono, monospace'; ctx.textAlign = 'right';
+  ctx.fillText('0', PAD.left - 4, PAD.top + gH + 3);
+
+  // Area fill under the curve
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    const x = PAD.left + (p.day/total)*gW;
+    const y = PAD.top + gH - (p.score/100)*gH;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  const lastP = points[points.length-1];
+  ctx.lineTo(PAD.left + (lastP.day/total)*gW, PAD.top + gH);
+  ctx.lineTo(PAD.left, PAD.top + gH);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, PAD.top, 0, PAD.top + gH);
+  grad.addColorStop(0, 'rgba(184,169,240,0.22)');
+  grad.addColorStop(1, 'rgba(184,169,240,0)');
+  ctx.fillStyle = grad; ctx.fill();
+
+  // Main line
+  ctx.strokeStyle = lavender; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  points.forEach((p, i) => {
+    const x = PAD.left + (p.day/total)*gW;
+    const y = PAD.top + gH - (p.score/100)*gH;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Gold dot when score jumps (milestone unlocked)
+  let prevScore = 0;
+  points.forEach(p => {
+    if (p.score > prevScore) {
+      const x = PAD.left + (p.day/total)*gW;
+      const y = PAD.top + gH - (p.score/100)*gH;
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2);
+      ctx.fillStyle = gold; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2);
+      ctx.fillStyle = '#1d1a23'; ctx.fill();
+    }
+    prevScore = p.score;
+  });
+
+  // Current score dot at end of line
+  const cp = points[points.length-1];
+  const cx = PAD.left + (cp.day/total)*gW;
+  const cy = PAD.top + gH - (cp.score/100)*gH;
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2);
+  ctx.fillStyle = cp.score > 0 ? green : lavender; ctx.fill();
+
+  // X axis labels — ~5 evenly spaced
+  ctx.fillStyle = softCol; ctx.font = '9px DM Mono, monospace'; ctx.textAlign = 'center';
+  const step = Math.max(1, Math.floor(points.length / 5));
+  points.forEach((p, i) => {
+    if (i % step !== 0 && i !== points.length - 1) return;
+    const x = PAD.left + (p.day/total)*gW;
+    ctx.fillText(p.label, x, PAD.top + gH + 18);
+  });
+}
+
+function renderGrowthStats() {
+  const stats = calcStats();
+  const score = calcGrowthScore();
+  const unlocked = REWARD_THRESHOLDS.filter(pct => MILESTONE_DEFS[pct].check(stats)).length;
+
+  const el = id => document.getElementById(id);
+  if (el('g-score'))    el('g-score').textContent    = score + '%';
+  if (el('g-streak'))   el('g-streak').textContent   = stats.streak;
+  if (el('g-green'))    el('g-green').textContent    = stats.green;
+  if (el('g-unlocked')) el('g-unlocked').textContent = unlocked;
+}
+
+async function renderGrowth() {
+  await loadRewards();
+  renderGrowthStats();
+  renderGrowthChart();
+  renderRewardGrid();
+}
+
+// re-render chart if panel becomes visible (tab switch)
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    if (tab.dataset.tab === 'growth') {
+      setTimeout(renderGrowth, 50); // after DOM paint
+    }
+  });
+});
+
+// ── FOUNDATIONS ──
+const FOUNDATION_ITEMS = [
+  { id:'f1',  text:'Groceries stocked — real food, not just snacks',           why:'Can\'t eat a real meal if there\'s nothing in the house.' },
+  { id:'f2',  text:'Gym bag packed / workout clothes clean and ready',          why:'Friction kills workouts. Remove it before the day starts.' },
+  { id:'f3',  text:'Skincare products stocked — nothing running out',           why:'Routine breaks when you run out. Check weekly.' },
+  { id:'f4',  text:'Space reset — not spotless, just not chaotic',             why:'Environment shapes mood. A clear space = a clearer head.' },
+  { id:'f5',  text:'Clean clothes sorted for the week',                        why:'Getting dressed intentionally requires options.' },
+  { id:'f6',  text:'Phone habit checked — charging before midnight',           why:'Supports sleep. Phone on charge = you\'re winding down.' },
+  { id:'f7',  text:'Week roughly mapped — work days, plans, any commitments',  why:'Knowing what\'s coming = less anxiety, better decisions.' },
+  { id:'f8',  text:'Something on your dopamine menu ready to go',              why:'A playlist queued, a show saved. Bad days need low-effort wins.' },
+  { id:'f9',  text:'One social thing on the calendar — even tentative',        why:'Plans don\'t make themselves. One thing = the circle stays alive.' },
+  { id:'f10', text:'Water bottle filled and in an obvious place',              why:'Hydration is embarrassingly high ROI. Make it frictionless.' },
+];
+
+let FOUND = {}; // weekly state, resets each week
+
+async function loadFoundations() {
+  try {
+    const r = await window.storage.get('ph4-found');
+    const saved = r ? JSON.parse(r.value) : {};
+    const thisWeek = getWeekKey();
+    FOUND = (saved.week === thisWeek) ? (saved.checks || {}) : {};
+  } catch(e) { FOUND = {}; }
+}
+
+async function saveFoundations() {
+  try { await window.storage.set('ph4-found', JSON.stringify({ week: getWeekKey(), checks: FOUND })); } catch(e) {}
+}
+
+function getWeekKey() {
+  const d = new Date();
+  const jan1 = new Date(d.getFullYear(), 0, 1);
+  const week = Math.ceil(((d - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  return `${d.getFullYear()}-W${week}`;
+}
+
+function renderFoundations() {
+  const list = document.getElementById('foundationsList');
+  if (!list) return;
+  const done = FOUNDATION_ITEMS.filter(f => FOUND[f.id]).length;
+  const total = FOUNDATION_ITEMS.length;
+
+  list.innerHTML = `
+    <div style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+        <div style="font-size:0.5rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim)">${done} of ${total} sorted</div>
+        <div style="font-size:0.5rem;letter-spacing:0.1em;color:${done===total?'var(--g)':'var(--dim)'}">${done===total?'✦ week is set':'keep going'}</div>
+      </div>
+      <div style="height:2px;background:var(--border);"><div style="height:100%;width:${Math.round(done/total*100)}%;background:var(--gold);transition:width 0.4s ease;"></div></div>
+    </div>
+    ${FOUNDATION_ITEMS.map(f => `
+      <div class="foundation-item${FOUND[f.id]?' checked':''}" data-fid="${f.id}" onclick="toggleFoundation(this)">
+        <div class="cb"></div>
+        <div class="mc">
+          <div class="mt">${f.text}</div>
+          <div class="fi-why">${f.why}</div>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function toggleFoundation(el) {
+  const id = el.dataset.fid;
+  FOUND[id] = !FOUND[id];
+  el.classList.toggle('checked', FOUND[id]);
+  if (FOUND[id]) showToast('✦ sorted');
+  saveFoundations();
+  renderFoundations();
+}
+
+function resetFoundations() {
+  if (!confirm('Clear this week\'s foundations?')) return;
+  FOUND = {};
+  saveFoundations();
+  renderFoundations();
+}
+
+// ── MILESTONE INFO POPUP ──
+// Human-readable requirements for each threshold
+const MILESTONE_REQS = {
+  10:  ['10+ days logged', 'Worked out at least 5 times', 'Reached out to someone at least 3 times'],
+  20:  ['20+ days logged', 'Worked out 12+ times', 'Slept well (logged) at least 10 nights', 'Journalled at least 8 times'],
+  30:  ['30+ days logged, 10+ green or yellow', 'Reached out or made plans 15+ times', 'Showed up to work 12+ times', 'Skincare logged 18+ times in the window', 'Magazine concept actually written (Create tab)'],
+  40:  ['45+ days logged, 15+ green/yellow', 'All 5 High ROI actions hit 20+ times each', 'Magazine concept written', 'One real social plan made and kept'],
+  50:  ['55+ days logged, 20+ green/yellow', 'Job applied to OR concrete degree step taken', 'Savings transfer set up', 'Reached out 25+ times total'],
+  60:  ['65+ days logged, 28+ green/yellow', 'Worked out 35+ times', 'Reached out 32+ times', 'Job situation resolved or actively in motion'],
+  70:  ['75+ days logged, 35+ green/yellow', 'Magazine has real written content', 'Skincare logged 45+ times (genuinely consistent)', 'An Explore skill actively happening', 'Reached out 40+ times'],
+  80:  ['90+ days logged, 45+ green/yellow', 'Have 2+ people you could call on a bad day (People tab)', 'A trip or experience planned with someone', 'Worked out 55+ times'],
+  90:  ['105+ days logged, 55+ green/yellow', 'All 5 High ROI actions hit consistently throughout', 'Wore something and felt genuinely good (Health tab)', 'Actually went on one experience with friends (People tab)'],
+  100: ['115+ days logged, 65+ green/yellow', 'Worked out 75+ times', 'Reached out 65+ times', 'Journalled 60+ times', 'Slept well 60+ times', 'Health, Social, Wealth, and Create key milestones all checked'],
+};
+
+function openInfoPopup(pct) {
+  const def  = MILESTONE_DEFS[pct];
+  const stats = calcStats();
+  const ac    = stats.actionCount || {};
+
+  // Per-threshold requirements with live actual values
+  const reqDefs = {
+    10:  [
+      { text: '10+ days logged',              done: stats.logged >= 10 },
+      { text: 'Worked out at least 5 times',  done: (ac['a-workout']||0) >= 5 },
+      { text: 'Reached out at least 3 times', done: (ac['a-reach']  ||0) >= 3 },
+    ],
+    20:  [
+      { text: '20+ days logged',                          done: stats.logged >= 20 },
+      { text: 'Worked out 12+ times',                     done: (ac['a-workout']||0) >= 12 },
+      { text: 'Slept well (logged) at least 10 nights',   done: (ac['a-sleep']  ||0) >= 10 },
+      { text: 'Journalled at least 8 times',              done: (ac['a-journal'] ||0) >= 8  },
+    ],
+    30:  [
+      { text: '30+ days logged, 10+ green or yellow',            done: stats.logged >= 30 && stats.greenYellow >= 10 },
+      { text: 'Reached out or made plans 15+ times',             done: (ac['a-reach']||0) >= 15 },
+      { text: 'Showed up to work 12+ times',                     done: (ac['a-work'] ||0) >= 12 },
+      { text: 'Skincare logged 18+ times',                       done: (ac['a-skin'] ||0) >= 18 },
+      { text: 'Magazine concept actually written (Create tab)',   done: !!S['c1'] },
+    ],
+    40:  [
+      { text: '45+ days logged, 15+ green/yellow',               done: stats.logged >= 45 && stats.greenYellow >= 15 },
+      { text: 'Worked out 20+ times',                            done: (ac['a-workout']||0) >= 20 },
+      { text: 'Reached out 20+ times',                           done: (ac['a-reach']  ||0) >= 20 },
+      { text: 'Journalled 20+ times',                            done: (ac['a-journal'] ||0) >= 20 },
+      { text: 'Work/study logged 20+ times',                     done: (ac['a-work']    ||0) >= 20 },
+    ],
+    50:  [
+      { text: '55+ days logged, 20+ green/yellow',               done: stats.logged >= 55 && stats.greenYellow >= 20 },
+      { text: 'Job applied to OR concrete degree step taken',    done: !!(S['w4'] || S['w6']) },
+      { text: 'Savings transfer set up',                         done: !!S['w5'] },
+      { text: 'Reached out 25+ times total',                     done: (ac['a-reach']||0) >= 25 },
+    ],
+    60:  [
+      { text: '65+ days logged, 28+ green/yellow',               done: stats.logged >= 65 && stats.greenYellow >= 28 },
+      { text: 'Worked out 35+ times',                            done: (ac['a-workout']||0) >= 35 },
+      { text: 'Reached out 32+ times',                           done: (ac['a-reach']  ||0) >= 32 },
+      { text: 'Job situation resolved or in motion',             done: !!(S['w4'] || S['w7']) },
+    ],
+    70:  [
+      { text: '75+ days logged, 35+ green/yellow',               done: stats.logged >= 75 && stats.greenYellow >= 35 },
+      { text: 'Magazine has real written content',               done: !!S['c3'] },
+      { text: 'Skincare logged 45+ times',                       done: (ac['a-skin']||0) >= 45 },
+      { text: 'An Explore skill actively happening',             done: !!(S['e2'] || S['e3']) },
+      { text: 'Reached out 40+ times',                           done: (ac['a-reach']||0) >= 40 },
+    ],
+    80:  [
+      { text: '90+ days logged, 45+ green/yellow',               done: stats.logged >= 90 && stats.greenYellow >= 45 },
+      { text: '2+ people you could call on a bad day',           done: !!S['r9'] },
+      { text: 'A trip or experience planned with someone',       done: !!S['r13'] },
+      { text: 'Worked out 55+ times',                            done: (ac['a-workout']||0) >= 55 },
+    ],
+    90:  [
+      { text: '105+ days logged, 55+ green/yellow',              done: stats.logged >= 105 && stats.greenYellow >= 55 },
+      { text: 'Worked out 65+ times',                            done: (ac['a-workout']||0) >= 65 },
+      { text: 'Reached out 55+ times',                           done: (ac['a-reach']  ||0) >= 55 },
+      { text: 'Journalled 50+ times',                            done: (ac['a-journal'] ||0) >= 50 },
+      { text: 'Wore something and felt genuinely good',          done: !!S['h8'] },
+      { text: 'Actually went on one experience with friends',    done: !!S['r14'] },
+    ],
+    100: [
+      { text: '115+ days logged, 65+ green/yellow',              done: stats.logged >= 115 && stats.greenYellow >= 65 },
+      { text: 'Worked out 75+ times',                            done: (ac['a-workout']||0) >= 75 },
+      { text: 'Reached out 65+ times',                           done: (ac['a-reach']  ||0) >= 65 },
+      { text: 'Journalled 60+ times',                            done: (ac['a-journal'] ||0) >= 60 },
+      { text: 'Slept well 60+ times',                            done: (ac['a-sleep']   ||0) >= 60 },
+      { text: 'Health, Social, Wealth, and Create milestones',   done: !!(S['h8'] && S['r9'] && S['r14'] && S['w5'] && S['c3']) },
+    ],
+  };
+
+  const items = reqDefs[pct] || [];
+
+  document.getElementById('infoPct').textContent   = pct + '%';
+  document.getElementById('infoLabel').textContent = def.label;
+  document.getElementById('infoDesc').textContent  = def.desc;
+  document.getElementById('infoReqs').innerHTML = items.map(r => `
+    <div class="info-req-item" style="${r.done ? 'opacity:0.4;' : ''}">
+      <div class="info-req-dot" style="background:${r.done ? 'var(--g)' : 'var(--lavender)'}"></div>
+      <div style="${r.done ? 'text-decoration:line-through;' : ''}">${r.text}</div>
+      ${r.done ? '<div style="font-size:0.48rem;color:var(--g);margin-left:auto;flex-shrink:0;">✓</div>' : ''}
+    </div>
+  `).join('');
+  document.getElementById('infoPopup').classList.add('open');
+}
+
+function closeInfoPopup(e) {
+  if (e.target === document.getElementById('infoPopup')) {
+    document.getElementById('infoPopup').classList.remove('open');
+  }
+}
+
+// ── DOPAMINE MENU ──
+let DOPAMINE = [];
+
+async function loadDopamine() {
+  try { const r = await window.storage.get('ph4-dopamine'); DOPAMINE = r ? JSON.parse(r.value) : []; } catch(e) { DOPAMINE = []; }
+}
+async function saveDopamine() {
+  try { await window.storage.set('ph4-dopamine', JSON.stringify(DOPAMINE)); } catch(e) {}
+}
+function renderDopamineMenu() {
+  const el = document.getElementById('dopamineMenu');
+  if (!el) return;
+  if (DOPAMINE.length === 0) {
+    el.innerHTML = '<div style="font-size:0.62rem;color:var(--dim);font-style:italic;padding:0.5rem 0;">Nothing saved yet — add what genuinely helps you.</div>';
+    return;
+  }
+  el.innerHTML = DOPAMINE.map((item, i) => `
+    <div style="display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0;border-bottom:1px solid var(--surface2);">
+      <div style="font-size:0.67rem;flex:1;">${item}</div>
+      <button onclick="removeDopamineItem(${i})"
+        style="background:none;border:none;color:var(--dim);cursor:pointer;font-size:0.7rem;padding:0.1rem 0.3rem;transition:color 0.2s;"
+        onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--dim)'">✕</button>
+    </div>
+  `).join('');
+}
+function addDopamineItem() {
+  const input = document.getElementById('dopamineInput');
+  const val = input.value.trim();
+  if (!val) return;
+  DOPAMINE.push(val);
+  saveDopamine();
+  renderDopamineMenu();
+  input.value = '';
+  showToast('✦ added to your menu');
+}
+function removeDopamineItem(i) {
+  DOPAMINE.splice(i, 1);
+  saveDopamine();
+  renderDopamineMenu();
+}
+
+
+
+// ── BLUE STATE JS ──
+function openBluePopup() {
+  const deep = isDeepBlue(TA);
+  const accent = deep ? '#f07a7a' : '#7aaee8';
+  const inner = document.getElementById('bluePopupInner');
+  const title = document.getElementById('bluePopupTitle');
+  const btn   = document.getElementById('bluePopupBtn');
+  const why   = document.getElementById('blueWhyInput');
+  const plan  = document.getElementById('bluePlanInput');
+  if (inner) inner.style.borderTopColor = accent;
+  if (title) { title.style.color = accent; title.textContent = deep ? '🔴 This is the alarm.' : 'Okay, so only low impact things today.'; }
+  if (btn)   { btn.style.borderColor = accent; btn.style.color = accent; }
+  if (why)   { why.style.borderColor = accent; const entry = DAY[TODAY]?.blueEntry || { why:'', plan:'' }; why.value = entry.why; }
+  if (plan)  { plan.style.borderColor = accent; const entry = DAY[TODAY]?.blueEntry || { why:'', plan:'' }; plan.value = entry.plan; }
+  document.getElementById('bluePopupError').style.display = 'none';
+  document.getElementById('bluePopup').classList.add('open');
+}
+
+function autoSaveBlueEntry() {
+  const why  = document.getElementById('blueWhyInput').value;
+  const plan = document.getElementById('bluePlanInput').value;
+  if (!DAY[TODAY]) DAY[TODAY] = { colour:'blue', h:0, m:0, l:0, actions:[], notes:{} };
+  DAY[TODAY].blueEntry = { why, plan };
+  save();
+  renderBlueLog();
+}
+
+function submitBluePopup() {
+  const why  = document.getElementById('blueWhyInput').value.trim();
+  const plan = document.getElementById('bluePlanInput').value.trim();
+  const err  = document.getElementById('bluePopupError');
+  if (!why || !plan) { err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  if (!DAY[TODAY]) DAY[TODAY] = { colour:'blue', h:0, m:0, l:0, actions:[], notes:{} };
+  DAY[TODAY].blueEntry = { why, plan };
+  save();
+  renderBlueLog();
+  document.getElementById('bluePopup').classList.remove('open');
+  if (!isDeepBlue(TA)) { document.body.classList.remove('blue-alarm'); if (!isBlueState(TA)) document.body.classList.remove('blue-soft'); }
+  showToast('✦ plan committed — go do it');
+}
+
+function renderBlueLog() {
+  const section = document.getElementById('blueDayLog');
+  const el      = document.getElementById('blueLogEntries');
+  if (!el || !section) return;
+  if (!isBlueState(TA)) { section.style.display = 'none'; return; }
+  section.style.display = '';
+  const entry = DAY[TODAY]?.blueEntry;
+  if (!entry || (!entry.why && !entry.plan)) {
+    el.innerHTML = '<div style="font-size:0.6rem;color:var(--dim);font-style:italic;">Nothing written yet.</div>';
+    return;
+  }
+  el.innerHTML = '<div style="margin-bottom:0.4rem;"><div style="font-size:0.48rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:0.2rem;">Why I missed it</div><div style="font-size:0.63rem;color:var(--soft);line-height:1.5;">' + (entry.why||'—') + '</div></div><div style="margin-top:0.65rem;"><div style="font-size:0.48rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--dim);margin-bottom:0.2rem;">My plan</div><div style="font-size:0.63rem;color:var(--soft);line-height:1.5;">' + (entry.plan||'—') + '</div></div><button onclick="openBluePopup()" style="margin-top:0.6rem;background:none;border:1px solid var(--border);color:var(--dim);font-family:\'DM Mono\',monospace;font-size:0.44rem;letter-spacing:0.1em;text-transform:uppercase;padding:0.25rem 0.6rem;cursor:pointer;">edit</button>';
+}
+
+// ── CLAUDE CHAT ──
+let _claudeHistory = [], _claudeReady = false;
+let _aiMemory = [], _chatHistoryLog = [];
+
+async function loadAiMemory() { try { const r = await window.storage.get('ph4-aimemory'); _aiMemory = r ? JSON.parse(r.value) : []; } catch(e) { _aiMemory = []; } }
+async function saveAiMemory() { try { await window.storage.set('ph4-aimemory', JSON.stringify(_aiMemory)); } catch(e) {} }
+async function loadChatHistory() { try { const r = await window.storage.get('ph4-chathistory'); _chatHistoryLog = r ? JSON.parse(r.value) : []; } catch(e) { _chatHistoryLog = []; } }
+async function saveChatHistory() { try { await window.storage.set('ph4-chathistory', JSON.stringify(_chatHistoryLog)); } catch(e) {} }
+
+function saveConversationToHistory(messages) {
+  if (!messages || messages.length < 2) return;
+  const now = new Date();
+  _chatHistoryLog.unshift({ id:now.getTime(), date:now.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric',year:'numeric'}), time:now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}), preview:(messages.find(m=>m.role==='assistant')?.content?.slice(0,80)||'—')+'…', messages });
+  if (_chatHistoryLog.length > 30) _chatHistoryLog = _chatHistoryLog.slice(0,30);
+  saveChatHistory();
+}
+
+function appendChatMessage(role, text) {
+  const el = document.getElementById('claudeChatMessages');
+  const isUser = role === 'user';
+  const div = document.createElement('div');
+  div.style.cssText = 'padding:0.65rem 0.85rem;background:' + (isUser?'var(--surface2)':'rgba(184,169,240,0.08)') + ';border-left:2px solid ' + (isUser?'var(--border)':'var(--lavender)') + ';font-size:0.65rem;line-height:1.7;color:var(--text);white-space:pre-wrap;';
+  if (!isUser) { const lbl = document.createElement('div'); lbl.style.cssText = 'font-size:0.44rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--lavender);margin-bottom:0.35rem;'; lbl.textContent = 'Claude'; div.appendChild(lbl); }
+  const txt = document.createElement('div'); txt.textContent = text; div.appendChild(txt);
+  el.appendChild(div); el.scrollTop = el.scrollHeight;
+  return div;
+}
+
+function buildDataContext() {
+  const stats = calcStats();
+  const ac = stats.actionCount || {};
+  const dayEntries = Object.entries(DAY).sort(([a],[b]) => new Date(a)-new Date(b));
+  const cc = { green:0, yellow:0, orange:0, red:0, blue:0 };
+  dayEntries.forEach(([,d]) => { if (cc[d?.colour] !== undefined) cc[d.colour]++; });
+  const recent = dayEntries.slice(-14).map(([ds,d]) => {
+    const label = new Date(ds).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'});
+    const actions = (d.actions||[]).map(id => ACTIONS.find(a=>a.id===id)?.name || id).join(', ');
+    return '  ' + label + ': ' + (d.colour||'red') + ' (' + (actions||'nothing logged') + ')';
+  }).join('\n');
+  const msDone = MS_IDS.filter(id => S[id]).length;
+  const memNotes = _aiMemory.length > 0 ? '\n\nREMEMBERED:\n' + _aiMemory.map(m=>'- '+m).join('\n') : '';
+
+  return 'You are a warm, direct, honest coach inside a self-improvement app called "Becoming". Woman, mid-to-late 20s, Vancouver, SFU Urban Planning goal, personal magazine, 131 days (Feb 19 – Jun 30, 2026).\n\n' +
+    'Today: ' + new Date().toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}) + '\n' +
+    'Days logged: ' + stats.logged + ' | Streak: ' + stats.streak + ' | Green: ' + cc.green + ' | Yellow: ' + cc.yellow + ' | Orange: ' + cc.orange + ' | Blue: ' + cc.blue + '\n' +
+    'Workouts: ' + (ac['a-workout']||0) + ' | Journalled: ' + (ac['a-journal']||0) + ' | Reached out: ' + (ac['a-reach']||0) + ' | Sleep: ' + (ac['a-sleep']||0) + '\n' +
+    'Milestones: ' + msDone + '/' + MS_IDS.length + '\n\n' +
+    'Recent 14 days:\n' + (recent || '  Nothing logged yet') +
+    '\n\nBe direct, warm, specific to her data. 3-5 sentences. No generic advice.' + memNotes;
+}
+
+async function initClaudeChat() {
+  if (_claudeHistory.length >= 2) saveConversationToHistory(_claudeHistory);
+  _claudeHistory = []; _claudeReady = false;
+  const el = document.getElementById('claudeChatMessages');
+  el.innerHTML = '';
+  const thinking = appendChatMessage('assistant', 'Reading your data…');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-5-20250929', max_tokens:1000, system:buildDataContext(), messages:[{role:'user',content:'Hey — read my data and tell me honestly how it\'s going.'}] })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || (data.error?.message) || 'Something went wrong.';
+    thinking.remove();
+    appendChatMessage('assistant', reply);
+    _claudeHistory = [{role:'user',content:'Hey — read my data and tell me honestly how it\'s going.'},{role:'assistant',content:reply}];
+    _claudeReady = true;
+    document.getElementById('claudeChatInput').focus();
+  } catch(e) { thinking.remove(); appendChatMessage('assistant', 'Error: ' + e.message); }
+}
+
+async function sendClaudeMessage() {
+  const input = document.getElementById('claudeChatInput');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!_claudeReady) { showToast('Hit "start" first'); return; }
+  input.value = '';
+  appendChatMessage('user', text);
+  _claudeHistory.push({role:'user',content:text});
+  const thinking = appendChatMessage('assistant','…');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-5-20250929', max_tokens:1000, system:buildDataContext(), messages:_claudeHistory })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || (data.error?.message) || 'Something went wrong.';
+    thinking.remove();
+    appendChatMessage('assistant', reply);
+    _claudeHistory.push({role:'assistant',content:reply});
+    document.getElementById('claudeChatMessages').scrollTop = 99999;
+  } catch(e) { thinking.remove(); appendChatMessage('assistant','Error: '+e.message); }
+}
+
+// ── COACH WIDGET ──
+let _coachHistory = [], _coachOpen = false, _coachInitialised = false;
+
+function getTimeContext() {
+  const h = new Date().getHours();
+  if (h>=5&&h<9) return {period:'morning'};
+  if (h>=9&&h<12) return {period:'midmorning'};
+  if (h>=12&&h<14) return {period:'lunch'};
+  if (h>=14&&h<17) return {period:'afternoon'};
+  if (h>=17&&h<20) return {period:'evening'};
+  if (h>=20&&h<23) return {period:'night'};
+  return {period:'latenight'};
+}
+
+function getCoachSystemPrompt() {
+  const stats = calcStats(); const ac = stats.actionCount || {};
+  const {period} = getTimeContext(); const hour = new Date().getHours();
+  const colour = scoreColour(TA);
+  const todayActions = Object.keys(TA).filter(k=>TA[k]).map(id=>ACTIONS.find(a=>a.id===id)?.name||id);
+  const dayEntries = Object.entries(DAY).sort(([a],[b])=>new Date(a)-new Date(b));
+  const cc = {green:0,yellow:0,orange:0,red:0,blue:0};
+  dayEntries.forEach(([,d])=>{if(cc[d?.colour]!==undefined)cc[d.colour]++;});
+  const last5 = dayEntries.slice(-5).map(([,d])=>d?.colour||'red').join(', ');
+  const memNotes = _aiMemory.length>0 ? '\n\nREMEMBERED:\n'+_aiMemory.map(m=>'- '+m).join('\n') : '';
+  return 'You are a warm, witty personal coach inside "Becoming". Short responses (2-4 sentences). No bullet points. Be specific to her data. If it\'s late and she\'s up chatting, gently but firmly ask what her plan is to get to bed.\n\nNOW: ' + period + ' (' + hour + ':00) | Today: ' + (colour||'nothing logged') + ' | Actions: ' + (todayActions.join(', ')||'nothing yet') + '\nDATA: ' + stats.logged + ' days | Streak: ' + stats.streak + ' | Last 5: ' + last5 + ' | Workouts: ' + (ac['a-workout']||0) + memNotes;
+}
+
+function coachAppendMsg(role, text) {
+  const el = document.getElementById('coachMessages');
+  const div = document.createElement('div');
+  div.className = 'coach-msg ' + (role==='user'?'user':'coach');
+  div.textContent = text; el.appendChild(div); el.scrollTop = el.scrollHeight; return div;
+}
+
+async function initCoach() {
+  if (_coachHistory.length >= 2) saveConversationToHistory(_coachHistory);
+  _coachHistory = []; _coachInitialised = true;
+  const {period} = getTimeContext(); const colour = scoreColour(TA); const stats = calcStats();
+  let opener = '';
+  if (period==='morning') opener = stats.streak>0 ? 'Good morning. '+stats.streak+' day streak. What\'s the plan today?' : 'Good morning. New day. What are you doing first?';
+  else if (period==='lunch') opener = colour ? 'Hey — you\'re at '+colour+' so far. Lunch break?' : 'Hey, it\'s lunch. Nothing logged yet — how\'s it going?';
+  else if (period==='evening') opener = colour ? 'Good evening. You\'re at '+colour+' today. How\'d it go?' : 'Good evening. Nothing logged today — what happened?';
+  else if (period==='night'||period==='latenight') opener = 'Still up? How was today?';
+  else opener = colour ? 'Hey — you\'re at '+colour+' today.' : 'Hey. Nothing logged yet — what\'s happening?';
+  coachAppendMsg('coach', opener);
+  _coachHistory = [{role:'user',content:'(greet me)'},{role:'assistant',content:opener}];
+  document.getElementById('coachGreeting').textContent = opener.slice(0,38)+(opener.length>38?'…':'');
+}
+
+function toggleCoach() {
+  _coachOpen = !_coachOpen;
+  document.getElementById('coachPanel').classList.toggle('open', _coachOpen);
+  if (_coachOpen && !_coachInitialised) initCoach();
+  if (_coachOpen) setTimeout(()=>document.getElementById('coachInput').focus(),100);
+  if (!_coachOpen && _coachHistory.length>=2) saveConversationToHistory(_coachHistory);
+}
+
+async function sendCoachMessage() {
+  const input = document.getElementById('coachInput');
+  const text = input.value.trim(); if (!text) return;
+  input.value = ''; coachAppendMsg('user', text); _coachHistory.push({role:'user',content:text});
+  const thinking = coachAppendMsg('coach','…');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-5-20250929',max_tokens:300,system:getCoachSystemPrompt(),messages:_coachHistory})
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'hmm, try again.';
+    thinking.textContent = reply; _coachHistory.push({role:'assistant',content:reply});
+    document.getElementById('coachGreeting').textContent = reply.split('.')[0].slice(0,38)+'…';
+  } catch(e) { thinking.textContent = 'connection issue.'; }
+}
+
+function updateCoachGreeting() {
+  if (_coachInitialised) return;
+  const {period} = getTimeContext(); const colour = scoreColour(TA);
+  const el = document.getElementById('coachGreeting');
+  if (el) el.textContent = colour ? period+' — you\'re at '+colour : period+'…';
+}
+
+// ── INIT ──
+(async () => {
+  await load();
+  await loadTheme();
+  await loadRewards();
+  await loadDopamine();
+  await loadFoundations();
+  await loadAiMemory();
+  await loadChatHistory();
+  updateDays();
+  renderActionGrid();
+  renderDots('dotGrid', false);
+  renderMin();
+  renderDopamineMenu();
+  renderFoundations();
+  renderTimeline();
+  restoreMs();
+  updateMsStats();
+  updateToday();
+  renderBlueLog();
+  updateEngineStats();
+  renderGrowthStats();
+  initNotes();
+  updateCoachGreeting();
+})();
+</script>
+<!-- FIXED SAVE FOOTER -->
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:var(--bg);border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;padding:0.6rem 2rem;gap:1rem;">
+  <div style="font-size:0.48rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--dim);">
+    ✦ auto-saving · progress persists across sessions
+  </div>
+  <div style="display:flex;gap:0.65rem;">
+    <button onclick="openRestartDayModal()" style="background:none;border:1px solid var(--border);color:var(--dim);font-family:'DM Mono',monospace;font-size:0.46rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.3rem 0.6rem;cursor:pointer;">restart day</button>
+    <button onclick="openResetModal()" style="background:none;border:1px solid var(--red);color:var(--red);font-family:'DM Mono',monospace;font-size:0.46rem;letter-spacing:0.08em;text-transform:uppercase;padding:0.3rem 0.6rem;cursor:pointer;">reset everything</button>
+  </div>
+</div>
+
+</body>
+</html>
